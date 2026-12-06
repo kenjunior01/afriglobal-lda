@@ -1,0 +1,257 @@
+.receipt-page {
+  min-height: 100vh;
+  padding: 2rem 1rem 3rem;
+  background: hsl(var(--document-surface));
+  color: hsl(var(--document-ink));
+}
+
+.receipt-document {
+  width: min(100%, 210mm);
+  min-height: 297mm;
+  margin: 0 auto;
+  overflow: hidden;
+  background: hsl(var(--document-paper));
+  color: hsl(var(--document-ink));
+  box-shadow: var(--shadow-card);
+  border: 1px solid hsl(var(--document-border));
+}
+
+.receipt-document__masthead {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.75rem 2rem 1.5rem;
+  overflow: hidden;
+  background: hsl(var(--document-primary));
+  color: hsl(var(--document-paper));
+}
+
+.receipt-document__masthead::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: hsl(var(--document-secondary));
+  content: '';
+}
+
+.receipt-document__brand {
+  padding: .5rem .75rem;
+  border-radius: 6px;
+  background: hsl(var(--document-paper));
+}
+
+.receipt-document__brand .brand-logo--compact .brand-logo__mark {
+  width: 145px;
+  height: 40px;
+}
+
+.receipt-document__identification {
+  max-width: 46%;
+  padding-top: .2rem;
+  text-align: right;
+}
+
+.receipt-document__eyebrow {
+  margin: 0 0 .45rem;
+  color: hsl(var(--document-paper) / .78);
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.receipt-document__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: hsl(var(--document-paper));
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.receipt-document__reference {
+  margin: .55rem 0 0;
+  overflow-wrap: anywhere;
+  color: hsl(var(--document-paper) / .86);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .8rem;
+}
+
+.receipt-document__content {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.receipt-document__metadata {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid hsl(var(--document-border));
+  border-radius: 6px;
+  background: hsl(var(--document-surface));
+}
+
+.receipt-document__label {
+  display: block;
+  margin-bottom: .35rem;
+  color: hsl(var(--document-muted));
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.receipt-document__value {
+  overflow-wrap: anywhere;
+  color: hsl(var(--document-ink));
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.receipt-document__section {
+  display: grid;
+  gap: .75rem;
+}
+
+.receipt-document__section-title {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin: 0;
+  color: hsl(var(--document-secondary));
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .76rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.receipt-document__section-title::after {
+  height: 1px;
+  flex: 1;
+  background: hsl(var(--document-border));
+  content: '';
+}
+
+.receipt-document__route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--document-border));
+  border-radius: 6px;
+  background: hsl(var(--document-surface));
+}
+
+.receipt-document__route-arrow {
+  color: hsl(var(--document-secondary));
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.receipt-document__people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.receipt-document__detail {
+  min-width: 0;
+  padding: .85rem 1rem;
+  border: 1px solid hsl(var(--document-border));
+  border-radius: 6px;
+  background: hsl(var(--document-paper));
+}
+
+.receipt-document__detail .receipt-document__value {
+  white-space: pre-line;
+}
+
+.receipt-document__amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.15rem 1.25rem;
+  border-left: 4px solid hsl(var(--document-secondary));
+  border-radius: 4px;
+  background: hsl(var(--document-primary));
+  color: hsl(var(--document-paper));
+}
+
+.receipt-document__amount .receipt-document__label,
+.receipt-document__amount .receipt-document__value {
+  color: hsl(var(--document-paper));
+}
+
+.receipt-document__amount .receipt-document__value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.receipt-document__notice {
+  padding: 1rem 1.1rem;
+  border: 1px solid hsl(var(--document-border));
+  border-radius: 6px;
+  background: hsl(var(--document-surface));
+  color: hsl(var(--document-muted));
+  font-size: .78rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.receipt-document__actions {
+  width: min(100%, 210mm);
+  margin: 1rem auto 0;
+}
+
+@media (max-width: 600px) {
+  .receipt-page { padding: .75rem .5rem 2rem; }
+  .receipt-document { min-height: 0; }
+  .receipt-document__masthead { gap: .75rem; padding: 1.25rem 1rem 1.1rem; }
+  .receipt-document__brand { padding: .35rem .45rem; }
+  .receipt-document__brand .brand-logo--compact .brand-logo__mark { width: 112px; height: 31px; }
+  .receipt-document__identification { max-width: 52%; }
+  .receipt-document__title { font-size: 1.1rem; }
+  .receipt-document__reference { font-size: .68rem; }
+  .receipt-document__content { gap: 1.1rem; padding: 1rem; }
+  .receipt-document__metadata { gap: .6rem; padding: .8rem; }
+  .receipt-document__route { gap: .5rem; padding: .85rem; }
+  .receipt-document__people { gap: .5rem; }
+  .receipt-document__detail { padding: .7rem; }
+  .receipt-document__amount { gap: .75rem; padding: .9rem; }
+  .receipt-document__amount .receipt-document__value { font-size: 1.1rem; }
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  .receipt-page { min-height: 0; padding: 0; background: hsl(var(--document-paper)); }
+  .receipt-document { width: 100%; min-height: 0; margin: 0; border: 0; box-shadow: none; }
+  .receipt-document__masthead { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .receipt-document__route,
+  .receipt-document__metadata,
+  .receipt-document__amount,
+  .receipt-document__notice { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .receipt-document__actions { display: none !important; }
+  .receipt-document__section,
+  .receipt-document__metadata,
+  .receipt-document__route,
+  .receipt-document__people,
+  .receipt-document__amount,
+  .receipt-document__notice { break-inside: avoid; page-break-inside: avoid; }
+}

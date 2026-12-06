@@ -1,0 +1,3 @@
+ALTER TABLE public.shoppers ADD COLUMN IF NOT EXISTS nuit text, ADD COLUMN IF NOT EXISTS id_photo_path text, ADD COLUMN IF NOT EXISTS selfie_path text;
+CREATE POLICY "kyc own upload" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'kyc' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "kyc own or admin read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'kyc' AND ((storage.foldername(name))[1] = auth.uid()::text OR public.has_role(auth.uid(), 'admin')));

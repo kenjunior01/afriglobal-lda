@@ -1,0 +1,2 @@
+ALTER POLICY "Anyone can submit a lead" ON public.business_leads TO authenticated WITH CHECK (owner_id=auth.uid() AND conversation_id IS NULL AND length(company_name) BETWEEN 1 AND 200 AND length(contact_name) BETWEEN 1 AND 200 AND length(email) BETWEEN 3 AND 255 AND length(phone) BETWEEN 6 AND 30 AND (message IS NULL OR length(message)<=2000) AND status='novo');
+COMMENT ON COLUMN public.business_leads.conversation_id IS 'Only submit_business_proposal may associate a lead with its atomically created private room.';

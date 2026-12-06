@@ -1,0 +1,30 @@
+- Admin rights live only in public.user_roles, granted by the agent via SQL on request; never from the client or user metadata — prevents privilege escalation.
+- Shopper/order/review rules are enforced by RLS plus BEFORE UPDATE guard triggers; qualify outer columns in policy subqueries (table.col) — unqualified names silently bind to the inner table.
+- Shopper GPS check-ins are written only by the shopper-checkin edge function; the public sees country/city/time via trip_presence(), never coordinates.
+- Use LocationConfirmation and shared freshness/date helpers for GPS history, and OrderTrackingNotice for order/transport separation; load trip confirmations only through the existing public RPC without widening access.
+- Use ShopperLocationButton for consent-based one-shot shopper check-ins; round coordinates before transmission and expose only country/city/time through public RPCs, while closed-trip presence remains limited to current parties and admins — minimizes location exposure without losing dated confirmations.
+- App MCP server lives in src/lib/mcp (SDK generates supabase/functions/mcp); tools use the caller's OAuth token so RLS still applies — never service-role.
+- Provincial marketplace (sellers/market_*) is separate from shoppers; status/GPS fields are guarded by triggers and seller GPS is written only by shopper-checkin (as='seller').
+- Service registration destinations and identity-photo validation live in a shared helper; account purpose selects onboarding, never privileges, to preserve protected admin and verification roles.
+- Cloud OAuth callbacks use the public /auth page; store a sanitized same-origin destination separately and navigate only after the session arrives to avoid redirecting into protected pages too early.
+- Email signup stores account purpose as non-privileged metadata and returns to /auth; persisted navigation hints support cross-tab confirmation, while verification and roles remain server-controlled.
+- Use the shared BrandLogo for brand lockups across public pages and dashboards; central motion styles keep identity consistent, respect reduced motion, and stay static in print.
+- Keep transport-info provider requests server-side with validated inputs and authenticated quota-based calls; /explorar separates provider observations from shipment tracking and external maritime links from integrated data.
+- Create order conversation participants only through open_conversation from server-verified ownership; preserve messages as evidence and authorize private files via registered attachments, never public URLs.
+- Revalidate conversation reads against current order parties rather than historic member rows; former assigned drivers must lose access when shipment assignment changes.
+- Send conversation messages and evidence metadata atomically through send_conversation_message; validate stored file metadata and notify current parties rather than historic members to preserve evidence and revoked access.
+- AI conversations use route-derived thread IDs and account-persisted UIMessage history; platform-ai verifies the owner, restricts read-only tools to caller data and persists terminal access pauses without automatic retries.
+- Dashboard summaries use only records already authorized and loaded by each panel; lazy-load shared charts and respect reduced motion to keep presentation consistent without widening data access.
+- Dashboard account loaders clear records on identity changes, ignore stale-user responses and distinguish request errors from missing profiles; chart tables and summary exports use the same authorized records as visuals.
+- Use the shared next-themes provider and persisted theme toggle for day/night appearance; dashboard counters and status motion respect reduced motion and never imply fabricated activity.
+- Use DashboardReveal for once-only viewport entries and global dashboard surface tokens for glass/glow; chart interaction highlights existing authorized data without altering summaries.
+- Use TrackingJourney for tracking-page and dashboard presentation; DashboardTracking selects only parent-authorized records and fetches shipment history by selected ID with caller RLS, never treating shopper/market order IDs as shipment codes.
+- Chat email alerts run after the atomic message RPC, authenticate the sender with caller RLS, and send one idempotent event-only notice to a server-configured team mailbox; keep evidence private and email failure independent from message persistence.
+- Notification badges use an exact caller-filtered unread count independent of the limited preview list; refresh on account-safe events and polling, and never present failed reads or writes as empty/read notifications.
+- Header quick links and the editorial full-screen service menu share AppMenu navigation; keep native links, caller-safe account actions, searchable groups, semantic motion styles and fixed utilities so every screen can access all services.
+- Public service pages use PanelBackground inside isolated transparent roots (PageShell handles its pages); preserve existing auth and homepage media, and give conversation workspaces opaque reading surfaces to keep the animated road behind content.
+- The bilingual About page uses existing logistics media and shared navigation; do not present illustrative assets as verified company facilities or invent corporate credentials.
+- Translate service labels at display boundaries using the shared English copy catalogue; keep stored option values, prices and document requirements unchanged.
+- NVIDIA is primary via the server connector; Groq only follows definite credit rejection, never 403/429 or partial replay; preserve caller tools/history. Arrival/image AI requires participant confirmation and never changes orders or exposes files.
+- Proposals are atomic with chat; contact, proposal and verified-profile RPCs validate parties server-side without exposing an account directory.
+- Order PDFs use authorized records and are not payment proof; voice/private images use existing evidence access, atomic sends and confirmed AI, never public URLs or automatic order changes.

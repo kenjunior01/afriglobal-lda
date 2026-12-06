@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "sdk_version": "3.0.5",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://jlzfiiqiusawxhalikpk.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "afri-global-connect",
+      "version": "0.1.0",
+      "title": "Afri Global Connect"
+    },
+    "tools": [
+      {
+        "name": "quote_price",
+        "title": "Quote shipping price",
+        "description": "Estimate the Afri Global shipping price (MZN, VAT included) from Maputo for a route, cargo type and weight.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "enum": [
+                "tete_quelimane",
+                "nampula_nacala_lichinga_pemba",
+                "beira_chimoio"
+              ],
+              "description": "Destination route group."
+            },
+            "cargo_type": {
+              "type": "string",
+              "enum": [
+                "carga_geral",
+                "animais_vivo",
+                "carga_perigosa",
+                "carga_especial",
+                "emplasticacao",
+                "expresso"
+              ],
+              "description": "Cargo type."
+            },
+            "weight_kg": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 150,
+              "description": "Weight in kg (1-150)."
+            },
+            "document_envelope": {
+              "description": "True for a documents envelope.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "route",
+            "cargo_type",
+            "weight_kg"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "track_shipment",
+        "title": "Track shipment",
+        "description": "Look up a shipment's status and timeline by tracking code (e.g. AG-2026-001).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "tracking_code": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 40,
+              "description": "Tracking code."
+            }
+          },
+          "required": [
+            "tracking_code"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_shipments",
+        "title": "List my shipments",
+        "description": "List the shipments linked to the signed-in user's account.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_shopper_orders",
+        "title": "List my personal shopper orders",
+        "description": "List personal shopper orders placed by the signed-in user and their status.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

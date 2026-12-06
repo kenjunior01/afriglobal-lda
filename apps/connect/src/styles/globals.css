@@ -1,0 +1,502 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Radius */
+    --radius: 0.75rem;
+
+    /* Semantic Colors - Light Mode */
+    --background: 45 33% 98%;
+    --foreground: 20 15% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 20 15% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 20 15% 10%;
+    --primary: 200 85% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 15% 92%;
+    --secondary-foreground: 20 15% 15%;
+    --muted: 45 15% 94%;
+    --muted-foreground: 25 10% 45%;
+    --accent: 45 15% 92%;
+    --accent-foreground: 20 15% 15%;
+    --destructive: 15 85% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 30 10% 88%;
+    --input: 30 10% 88%;
+    --ring: 200 85% 35%;
+    --success: 170 65% 35%;
+    --success-foreground: 0 0% 100%;
+    --warning: 40 95% 50%;
+    --warning-foreground: 20 15% 10%;
+    --info: 200 85% 35%;
+    --info-foreground: 0 0% 100%;
+
+    /* AfriGlobal Brand Colors - Light */
+    --brand-50: 200 100% 97%;
+    --brand-100: 200 100% 93%;
+    --brand-200: 200 95% 85%;
+    --brand-300: 200 90% 72%;
+    --brand-400: 200 88% 58%;
+    --brand-500: 200 85% 45%;
+    --brand-600: 200 85% 35%;
+    --brand-700: 200 80% 28%;
+    --brand-800: 200 75% 22%;
+    --brand-900: 200 70% 18%;
+    --brand-950: 200 75% 12%;
+
+    --earth-50: 45 33% 98%;
+    --earth-100: 40 25% 94%;
+    --earth-200: 35 20% 88%;
+    --earth-300: 30 15% 78%;
+    --earth-400: 25 12% 62%;
+    --earth-500: 25 10% 48%;
+    --earth-600: 25 10% 38%;
+    --earth-700: 25 12% 30%;
+    --earth-800: 25 15% 22%;
+    --earth-900: 25 18% 16%;
+    --earth-950: 25 20% 10%;
+
+    --savanna-50: 55 100% 99%;
+    --savanna-100: 50 100% 95%;
+    --savanna-200: 45 95% 88%;
+    --savanna-300: 40 90% 78%;
+    --savanna-400: 38 95% 68%;
+    --savanna-500: 40 95% 55%;
+    --savanna-600: 38 95% 45%;
+    --savanna-700: 35 85% 35%;
+    --savanna-800: 32 75% 28%;
+    --savanna-900: 30 65% 22%;
+    --savanna-950: 30 55% 14%;
+
+    --ocean-50: 175 100% 97%;
+    --ocean-100: 170 100% 93%;
+    --ocean-200: 170 95% 85%;
+    --ocean-300: 170 90% 72%;
+    --ocean-400: 170 88% 58%;
+    --ocean-500: 170 85% 45%;
+    --ocean-600: 170 65% 35%;
+    --ocean-700: 170 60% 28%;
+    --ocean-800: 170 55% 22%;
+    --ocean-900: 170 50% 18%;
+    --ocean-950: 170 55% 12%;
+
+    --sunset-50: 20 100% 99%;
+    --sunset-100: 20 100% 95%;
+    --sunset-200: 20 95% 88%;
+    --sunset-300: 20 90% 78%;
+    --sunset-400: 20 95% 65%;
+    --sunset-500: 20 95% 52%;
+    --sunset-600: 20 90% 42%;
+    --sunset-700: 20 85% 32%;
+    --sunset-800: 20 75% 24%;
+    --sunset-900: 20 70% 18%;
+    --sunset-950: 20 65% 12%;
+  }
+
+  .dark {
+    /* Semantic Colors - Dark Mode */
+    --background: 20 18% 10%;
+    --foreground: 45 20% 95%;
+    --card: 20 15% 12%;
+    --card-foreground: 45 20% 95%;
+    --popover: 20 15% 12%;
+    --popover-foreground: 45 20% 95%;
+    --primary: 200 85% 45%;
+    --primary-foreground: 20 18% 10%;
+    --secondary: 20 12% 18%;
+    --secondary-foreground: 45 20% 95%;
+    --muted: 20 12% 16%;
+    --muted-foreground: 30 10% 60%;
+    --accent: 20 12% 18%;
+    --accent-foreground: 45 20% 95%;
+    --destructive: 15 85% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 20 12% 22%;
+    --input: 20 12% 22%;
+    --ring: 200 85% 45%;
+    --success: 170 65% 40%;
+    --success-foreground: 20 18% 10%;
+    --warning: 40 95% 55%;
+    --warning-foreground: 20 18% 10%;
+    --info: 200 85% 45%;
+    --info-foreground: 20 18% 10%;
+
+    /* AfriGlobal Brand Colors - Dark */
+    --brand-50: 200 80% 12%;
+    --brand-100: 200 75% 16%;
+    --brand-200: 200 70% 20%;
+    --brand-300: 200 65% 26%;
+    --brand-400: 200 75% 38%;
+    --brand-500: 200 80% 48%;
+    --brand-600: 200 85% 58%;
+    --brand-700: 200 90% 68%;
+    --brand-800: 200 95% 78%;
+    --brand-900: 200 100% 88%;
+    --brand-950: 200 100% 94%;
+
+    --earth-50: 20 18% 10%;
+    --earth-100: 20 15% 14%;
+    --earth-200: 20 12% 20%;
+    --earth-300: 20 12% 30%;
+    --earth-400: 25 12% 45%;
+    --earth-500: 25 10% 58%;
+    --earth-600: 25 10% 68%;
+    --earth-700: 25 12% 75%;
+    --earth-800: 25 15% 85%;
+    --earth-900: 25 18% 92%;
+    --earth-950: 25 20% 96%;
+
+    --savanna-50: 55 50% 12%;
+    --savanna-100: 50 55% 16%;
+    --savanna-200: 45 60% 22%;
+    --savanna-300: 40 65% 30%;
+    --savanna-400: 38 75% 42%;
+    --savanna-500: 40 85% 52%;
+    --savanna-600: 38 95% 62%;
+    --savanna-700: 35 100% 72%;
+    --savanna-800: 32 100% 82%;
+    --savanna-900: 30 100% 90%;
+    --savanna-950: 30 100% 95%;
+
+    --ocean-50: 175 50% 12%;
+    --ocean-100: 170 55% 16%;
+    --ocean-200: 170 60% 22%;
+    --ocean-300: 170 65% 30%;
+    --ocean-400: 170 75% 40%;
+    --ocean-500: 170 80% 50%;
+    --ocean-600: 170 85% 60%;
+    --ocean-700: 170 90% 70%;
+    --ocean-800: 170 95% 80%;
+    --ocean-900: 170 100% 88%;
+    --ocean-950: 170 100% 94%;
+
+    --sunset-50: 20 50% 12%;
+    --sunset-100: 20 55% 16%;
+    --sunset-200: 20 60% 22%;
+    --sunset-300: 20 65% 30%;
+    --sunset-400: 20 75% 40%;
+    --sunset-500: 20 85% 50%;
+    --sunset-600: 20 90% 60%;
+    --sunset-700: 20 95% 70%;
+    --sunset-800: 20 100% 80%;
+    --sunset-900: 20 100% 88%;
+    --sunset-950: 20 100% 94%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Focus styles */
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* Glass morphism */
+  .glass {
+    @apply bg-background/80 backdrop-blur-md border border-border/50;
+  }
+
+  .glass-strong {
+    @apply bg-background/90 backdrop-blur-lg border border-border/40;
+  }
+
+  .glass-subtle {
+    @apply bg-background/60 backdrop-blur-sm border border-border/30;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-brand-400;
+  }
+
+  .gradient-text-success {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-success to-ocean-400;
+  }
+
+  .gradient-text-warning {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-warning to-savanna-400;
+  }
+
+  /* Card variants */
+  .card-elevated {
+    @apply bg-card border border-border shadow-sm hover:shadow-md transition-shadow duration-200;
+  }
+
+  .card-outlined {
+    @apply bg-transparent border border-border hover:border-primary/50 transition-colors duration-200;
+  }
+
+  .card-glass {
+    @apply glass hover:glass-strong transition-all duration-200;
+  }
+
+  /* Button base */
+  .btn-base {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150 focus-ring disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-primary {
+    @apply btn-base bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary shadow-sm;
+  }
+
+  .btn-secondary {
+    @apply btn-base bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary;
+  }
+
+  .btn-outline {
+    @apply btn-base border border-border bg-transparent hover:bg-accent hover:text-accent-foreground;
+  }
+
+  .btn-ghost {
+    @apply btn-base bg-transparent hover:bg-accent hover:text-accent-foreground;
+  }
+
+  .btn-destructive {
+    @apply btn-base bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive shadow-sm;
+  }
+
+  .btn-success {
+    @apply btn-base bg-success text-success-foreground hover:bg-success/90 active:bg-success shadow-sm;
+  }
+
+  .btn-lg {
+    @apply px-6 py-3 text-body-lg gap-2.5;
+  }
+
+  .btn-md {
+    @apply px-4 py-2 text-body gap-2;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-body-sm gap-1.5;
+  }
+
+  .btn-xs {
+    @apply px-2.5 py-1 text-body-xs gap-1;
+  }
+
+  .btn-icon {
+    @apply p-2 rounded-lg;
+  }
+
+  /* Input base */
+  .input-base {
+    @apply w-full rounded-lg border border-input bg-background px-4 py-2.5 text-body placeholder:text-muted-foreground focus-ring transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .input-error {
+    @apply border-destructive focus:ring-destructive/50;
+  }
+
+  .label-base {
+    @apply block text-body-sm font-medium text-foreground mb-1.5;
+  }
+
+  /* Badge variants */
+  .badge-base {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-body-xs font-medium;
+  }
+
+  .badge-default {
+    @apply badge-base bg-muted text-muted-foreground;
+  }
+
+  .badge-primary {
+    @apply badge-base bg-primary/10 text-primary;
+  }
+
+  .badge-success {
+    @apply badge-base bg-success/10 text-success;
+  }
+
+  .badge-warning {
+    @apply badge-base bg-warning/10 text-warning;
+  }
+
+  .badge-destructive {
+    @apply badge-base bg-destructive/10 text-destructive;
+  }
+
+  .badge-info {
+    @apply badge-base bg-info/10 text-info;
+  }
+
+  .badge-verification-1 {
+    @apply badge-base bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300;
+  }
+
+  .badge-verification-2 {
+    @apply badge-base bg-brand-100 text-brand-700 dark:bg-brand-800 dark:text-brand-300;
+  }
+
+  .badge-verification-3 {
+    @apply badge-base bg-ocean-100 text-ocean-700 dark:bg-ocean-800 dark:text-ocean-300;
+  }
+
+  .badge-verification-4 {
+    @apply badge-base bg-savanna-100 text-savanna-700 dark:bg-savanna-800 dark:text-savanna-300;
+  }
+
+  /* Avatar */
+  .avatar-base {
+    @apply inline-flex items-center justify-center rounded-full bg-muted font-medium overflow-hidden;
+  }
+
+  .avatar-xl { @apply avatar-base h-16 w-16 text-display-sm; }
+  .avatar-lg { @apply avatar-base h-12 w-12 text-heading-md; }
+  .avatar-md { @apply avatar-base h-10 w-10 text-body; }
+  .avatar-sm { @apply avatar-base h-8 w-8 text-body-sm; }
+  .avatar-xs { @apply avatar-base h-6 w-6 text-body-xs; }
+
+  /* Table */
+  .table-container {
+    @apply w-full overflow-x-auto rounded-lg border border-border;
+  }
+
+  .table-base {
+    @apply w-full caption-bottom text-sm;
+  }
+
+  .table-header {
+    @apply bg-muted/50;
+  }
+
+  .table-row {
+    @apply border-b border-border transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted;
+  }
+
+  .table-head {
+    @apply h-12 px-4 text-left align-middle font-medium text-muted-foreground;
+  }
+
+  .table-cell {
+    @apply p-4 align-middle;
+  }
+
+  /* Skeleton */
+  .skeleton {
+    @apply animate-pulse rounded-md bg-muted;
+  }
+
+  .skeleton-text {
+    @apply skeleton h-4 w-full;
+  }
+
+  .skeleton-title {
+    @apply skeleton h-6 w-3/4;
+  }
+
+  .skeleton-card {
+    @apply skeleton h-40 w-full rounded-lg;
+  }
+
+  .skeleton-avatar {
+    @apply skeleton rounded-full;
+  }
+
+  /* Scrollbar */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 3px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.5);
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-primary/20 text-primary;
+  }
+
+  /* Print */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    .print-break-inside-avoid {
+      break-inside: avoid;
+    }
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: fadeIn 200ms ease-out, slideUp 200ms ease-out;
+  }
+
+  .animate-out {
+    animation: fadeOut 150ms ease-in, slideDown 150ms ease-in;
+  }
+
+  .bg-grid {
+    background-image: linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .bg-dot {
+    background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .clip-text {
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+}

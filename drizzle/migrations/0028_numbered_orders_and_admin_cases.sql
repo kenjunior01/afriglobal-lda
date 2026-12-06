@@ -1,0 +1,73 @@
+CREATE SEQUENCE public.order_number_seq;
+REVOKE ALL ON SEQUENCE public.order_number_seq FROM PUBLIC,anon,authenticated;
+GRANT ALL ON SEQUENCE public.order_number_seq TO service_role;
+CREATE FUNCTION public.next_order_number() RETURNS text LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path=public AS $$ SELECT 'AG-'||lpad(nextval('public.order_number_seq')::text,8,'0') $$;
+REVOKE ALL ON FUNCTION public.next_order_number() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.next_order_number() TO authenticated,service_role;
+ALTER TABLE public.shopper_orders ADD COLUMN order_number text NOT NULL DEFAULT public.next_order_number() UNIQUE;
+ALTER TABLE public.market_orders ADD COLUMN order_number text NOT NULL DEFAULT public.next_order_number() UNIQUE;
+ALTER TABLE public.pickup_requests ADD COLUMN order_number text NOT NULL DEFAULT public.next_order_number() UNIQUE;
+ALTER TABLE public.shipments ADD COLUMN order_number text NOT NULL DEFAULT public.next_order_number() UNIQUE;
+ALTER TABLE public.business_leads ADD COLUMN order_number text NOT NULL DEFAULT public.next_order_number() UNIQUE;
+ALTER TABLE public.market_requests ADD COLUMN order_number text NOT NULL DEFAULT public.next_order_number() UNIQUE;
+ALTER TABLE public.conversations ADD COLUMN order_number text;
+CREATE FUNCTION public.protect_order_number() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF TG_OP='INSERT' THEN NEW.order_number:=public.next_order_number(); ELSIF NEW.order_number IS DISTINCT FROM OLD.order_number THEN RAISE EXCEPTION 'order number is immutable'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER shopper_order_number BEFORE INSERT OR UPDATE ON public.shopper_orders FOR EACH ROW EXECUTE FUNCTION public.protect_order_number();
+CREATE TRIGGER market_order_number BEFORE INSERT OR UPDATE ON public.market_orders FOR EACH ROW EXECUTE FUNCTION public.protect_order_number();
+CREATE TRIGGER pickup_order_number BEFORE INSERT OR UPDATE ON public.pickup_requests FOR EACH ROW EXECUTE FUNCTION public.protect_order_number();
+CREATE TRIGGER shipment_order_number BEFORE INSERT OR UPDATE ON public.shipments FOR EACH ROW EXECUTE FUNCTION public.protect_order_number();
+CREATE TRIGGER lead_order_number BEFORE INSERT OR UPDATE ON public.business_leads FOR EACH ROW EXECUTE FUNCTION public.protect_order_number();
+CREATE TRIGGER request_order_number BEFORE INSERT OR UPDATE ON public.market_requests FOR EACH ROW EXECUTE FUNCTION public.protect_order_number();
+CREATE FUNCTION public.sync_conversation_order_number() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE n text;
+BEGIN
+ IF NEW.kind='shopper' THEN SELECT order_number INTO n FROM public.shopper_orders WHERE id=NEW.reference_id;
+ ELSIF NEW.kind='market' THEN SELECT order_number INTO n FROM public.market_orders WHERE id=NEW.reference_id;
+ ELSIF NEW.kind='pickup' THEN SELECT order_number INTO n FROM public.pickup_requests WHERE id=NEW.reference_id;
+ ELSIF NEW.kind='shipment' THEN SELECT order_number INTO n FROM public.shipments WHERE id=NEW.reference_id;
+ ELSIF NEW.kind='business' THEN SELECT order_number INTO n FROM public.business_leads WHERE conversation_id=NEW.id;
+ ELSIF NEW.kind='proposal' THEN SELECT m.order_number INTO n FROM public.chat_party_rooms p JOIN public.market_requests m ON m.id=p.request_id WHERE p.conversation_id=NEW.id;
+ END IF;
+ NEW.order_number:=n; RETURN NEW;
+END $$;
+CREATE TRIGGER conversation_order_number BEFORE INSERT OR UPDATE ON public.conversations FOR EACH ROW EXECUTE FUNCTION public.sync_conversation_order_number();
+UPDATE public.conversations SET order_number=order_number WHERE kind IN ('shopper','market','pickup','shipment','business','proposal');
+CREATE FUNCTION public.create_order_room() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE k text; u uuid;
+BEGIN
+ IF TG_TABLE_NAME='shopper_orders' THEN k:='shopper'; u:=NEW.customer_user_id;
+ ELSIF TG_TABLE_NAME='market_orders' THEN k:='market'; u:=NEW.buyer_user_id;
+ ELSIF TG_TABLE_NAME='pickup_requests' THEN k:='pickup'; u:=NEW.user_id;
+ ELSIF TG_TABLE_NAME='shipments' THEN k:='shipment'; u:=NEW.customer_user_id;
+ END IF;
+ IF u IS NOT NULL THEN INSERT INTO public.conversations(kind,reference_id,owner_id,title) VALUES(k,NEW.id,u,NEW.order_number) ON CONFLICT(kind,reference_id) DO NOTHING; END IF;
+ RETURN NEW;
+END $$;
+CREATE TRIGGER shopper_order_room AFTER INSERT ON public.shopper_orders FOR EACH ROW EXECUTE FUNCTION public.create_order_room();
+CREATE TRIGGER market_order_room AFTER INSERT ON public.market_orders FOR EACH ROW EXECUTE FUNCTION public.create_order_room();
+CREATE TRIGGER pickup_order_room AFTER INSERT ON public.pickup_requests FOR EACH ROW EXECUTE FUNCTION public.create_order_room();
+CREATE TRIGGER shipment_order_room AFTER INSERT ON public.shipments FOR EACH ROW EXECUTE FUNCTION public.create_order_room();
+INSERT INTO public.conversations(kind,reference_id,owner_id,title) SELECT 'shopper',id,customer_user_id,order_number FROM public.shopper_orders ON CONFLICT(kind,reference_id) DO NOTHING;
+INSERT INTO public.conversations(kind,reference_id,owner_id,title) SELECT 'market',id,buyer_user_id,order_number FROM public.market_orders ON CONFLICT(kind,reference_id) DO NOTHING;
+INSERT INTO public.conversations(kind,reference_id,owner_id,title) SELECT 'pickup',id,user_id,order_number FROM public.pickup_requests ON CONFLICT(kind,reference_id) DO NOTHING;
+INSERT INTO public.conversations(kind,reference_id,owner_id,title) SELECT 'shipment',id,customer_user_id,order_number FROM public.shipments WHERE customer_user_id IS NOT NULL ON CONFLICT(kind,reference_id) DO NOTHING;
+ALTER TABLE public.conversation_reports ADD COLUMN status text NOT NULL DEFAULT 'open' CHECK(status IN ('open','reviewing','resolved'));
+ALTER TABLE public.conversation_reports ADD COLUMN resolution text NOT NULL DEFAULT '';
+ALTER TABLE public.conversation_reports ADD COLUMN resolved_at timestamptz;
+CREATE FUNCTION public.guard_conversation_report() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF TG_OP='INSERT' THEN NEW.status:='open'; NEW.resolution:=''; NEW.resolved_at:=NULL; END IF; RETURN NEW; END $$;
+CREATE TRIGGER guard_report BEFORE INSERT ON public.conversation_reports FOR EACH ROW EXECUTE FUNCTION public.guard_conversation_report();
+CREATE FUNCTION public.admin_review_conversation_report(_id uuid,_status text,_response text) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE r public.conversation_reports;
+BEGIN
+ IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(),'admin') THEN RAISE EXCEPTION 'admin required'; END IF;
+ IF _status NOT IN ('reviewing','resolved') OR length(trim(coalesce(_response,''))) NOT BETWEEN 3 AND 2000 THEN RAISE EXCEPTION 'invalid review'; END IF;
+ UPDATE public.conversation_reports SET status=_status,resolution=trim(_response),resolved_at=CASE WHEN _status='resolved' THEN now() ELSE NULL END WHERE id=_id RETURNING * INTO r;
+ IF r.id IS NULL THEN RAISE EXCEPTION 'report unavailable'; END IF;
+ INSERT INTO public.conversation_messages(conversation_id,sender_id,body) VALUES(r.conversation_id,auth.uid(),'Intervenção AfriGlobal / AfriGlobal review ('||_status||'):'||E'\n'||trim(_response));
+ RETURN true;
+END $$;
+REVOKE ALL ON FUNCTION public.admin_review_conversation_report(uuid,text,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.admin_review_conversation_report(uuid,text,text) TO authenticated;
+ALTER TABLE public.conversation_arrivals ADD COLUMN followup_at timestamptz;
+CREATE FUNCTION public.process_arrival_followups() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN RETURN NEW; END $$;
+COMMENT ON FUNCTION public.process_arrival_followups() IS 'Reserved; follow-up processing is integrated in the existing scheduled processor.';
