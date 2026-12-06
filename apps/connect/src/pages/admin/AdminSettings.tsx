@@ -29,6 +29,12 @@ const companySchema = z.object({
   email: z.string().email('Email inválido').optional().or(z.literal('')),
   address: z.string().optional(),
   city: z.string().optional(),
+  certifications: z.array(z.string()).optional(),
+  capacity: z.string().optional(),
+  markets: z.array(z.string()).optional(),
+  needs: z.array(z.string()).optional(),
+  verificationLevel: z.number().min(1).max(4).optional(),
+  logoUrl: z.string().url().optional().or(z.literal('')),
 });
 
 type CompanyForm = z.infer<typeof companySchema>;
@@ -110,9 +116,8 @@ const sizes = [
 const certifications = ['HACCP', 'ISO 9001', 'ISO 14001', 'ISO 22000', 'GlobalGAP', 'Orgânico', 'Fair Trade', 'Rainforest Alliance', 'UTZ', 'BRC', 'IFS', 'FSSC 22000', 'Halal', 'Kosher'];
 
 export function AdminSettings() {
-  const { company, setCompany, profile } = useAuthStore();
+  const { company, setCompany } = useAuthStore();
   const [logo, setLogo] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<'general' | 'team' | 'verification' | 'billing' | 'integrations'>('general');
 
@@ -160,7 +165,7 @@ export function AdminSettings() {
           .from('company-assets')
           .getPublicUrl(fileName);
 
-        data = { ...data, logo_url: publicUrl };
+        data = { ...data, logoUrl: publicUrl };
       }
 
       const { error } = await supabase
@@ -183,7 +188,7 @@ export function AdminSettings() {
           markets: data.markets,
           needs: data.needs,
           verification_level: data.verificationLevel,
-          logo_url: data.logo_url,
+          logoUrl: data.logoUrl,
         })
         .eq('id', company?.id);
 
@@ -207,7 +212,7 @@ export function AdminSettings() {
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="space-y-6">
         <TabsList>
           <TabsTrigger value="general">Geral</TabsTrigger>
           <TabsTrigger value="team">Equipa</TabsTrigger>
@@ -268,8 +273,7 @@ export function AdminSettings() {
                     <Select
                       value={watch('country')}
                       onValueChange={(v) => setValue('country', v)}
-                      error={errors.country?.message}
-                    >
+                      >
                       <SelectTrigger><SelectValue placeholder="Selecionar país" /></SelectTrigger>
                       <SelectContent>
                         {countries.map((c) => <SelectItem key={c.code} value={c.code}>{c.name} ({c.code})</SelectItem>)}
@@ -281,8 +285,7 @@ export function AdminSettings() {
                     <Select
                       value={watch('sector')}
                       onValueChange={(v) => setValue('sector', v)}
-                      error={errors.sector?.message}
-                    >
+                      >
                       <SelectTrigger><SelectValue placeholder="Selecionar setor" /></SelectTrigger>
                       <SelectContent>
                         {sectors.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
@@ -294,8 +297,7 @@ export function AdminSettings() {
                     <Select
                       value={watch('size')}
                       onValueChange={(v) => setValue('size', v)}
-                      error={errors.size?.message}
-                    >
+                      >
                       <SelectTrigger><SelectValue placeholder="Selecionar tamanho" /></SelectTrigger>
                       <SelectContent>
                         {sizes.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}

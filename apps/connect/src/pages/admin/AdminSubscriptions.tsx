@@ -4,7 +4,7 @@ import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@afriglobal/ui/components/ui/Table';
 import { Search, Plus, Edit, Trash, Filter, CreditCard, DollarSign } from 'lucide-react';
-import { cn } from '@afriglobal/ui/lib/utils';
+
 
 export function AdminSubscriptions() {
   return (

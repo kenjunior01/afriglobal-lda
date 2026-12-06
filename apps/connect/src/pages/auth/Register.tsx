@@ -11,7 +11,7 @@ import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { Checkbox } from '@afriglobal/ui/components/ui/Checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
 import { Loader2, Mail, Lock, User, Building2, Shield, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { cn } from '@afriglobal/ui/lib/utils';
+
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { toast } from 'sonner';
@@ -101,7 +101,7 @@ const sectors = [
 
 export function Register() {
   const navigate = useNavigate();
-  const { setUser, setSession, setProfile, setCompany } = useAuthStore();
+  const { setUser, setSession } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -11,7 +11,7 @@ import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { Checkbox } from '@afriglobal/ui/components/ui/Checkbox';
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from '@afriglobal/ui/components/ui/AlertDialog';
 import { Eye, EyeOff, Loader2, Mail, Lock, User, AlertCircle } from 'lucide-react';
-import { cn } from '@afriglobal/ui/lib/utils';
+
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { toast } from 'sonner';
