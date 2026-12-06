@@ -1,15 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/components/ui/Card';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Label } from '@afriglobal/ui/components/ui/Label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
 import { Textarea } from '@afriglobal/ui/components/ui/Textarea';
-import { FileUpload } from '@afriglobal/ui/components/ui/FileUpload';
-import { Badge } from '@afriglobal/ui/components/ui/Badge';
-import { Separator } from '@afriglobal/ui/components/ui/Separator';
-import { Plus, Building2, Globe, Package, DollarSign, Shield, Check } from 'lucide-react';
+import { Building2, Globe, Package, DollarSign, Shield, Check, ChevronRight } from 'lucide-react';
+import { cn } from '@afriglobal/ui/lib/utils';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { toast } from 'sonner';
@@ -141,8 +138,6 @@ export function CreateListing() {
       certificationsRequired: [],
     },
   });
-
-  const selectedType = watch('type');
 
   const onSubmit = async (data: ListingForm) => {
     if (!company) {

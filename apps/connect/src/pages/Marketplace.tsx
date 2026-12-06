@@ -1,13 +1,13 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/components/ui/Card';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Input } from '@afriglobal/ui/components/ui/Input';
-import { Label } from '@afriglobal/ui/components/ui/Label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
 import { cn, formatCurrency, formatRelativeTime } from '@afriglobal/ui/lib/utils';
-import { Search, Filter, ChevronRight, Globe, Building2, DollarSign, Package, TrendingUp, Target, ExternalLink, Plus, Filter as FilterIcon } from 'lucide-react';
+import { Search, Filter, ChevronRight, Globe, Building2, DollarSign, Package, TrendingUp, Target, ExternalLink, Plus } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 
@@ -40,11 +40,6 @@ const typeLabels: Record<string, { label: string; color: string }> = {
   service: { label: 'Serviço', color: 'info' },
 };
 
-const urgencyLabels: Record<string, { label: string; color: string }> = {
-  low: { label: 'Baixa', color: 'muted' },
-  medium: { label: 'Média', color: 'warning' },
-  high: { label: 'Alta', color: 'destructive' },
-};
 
 const countries = [
   { code: 'MZ', name: 'Moçambique' },
