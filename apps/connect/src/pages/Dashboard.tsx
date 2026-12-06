@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/u
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
 import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
-import { BarChart3, Search, Building2, MessageSquare, Globe, TrendingUp, Users, Package, DollarSign, Clock, ArrowUpRight, ArrowDownRight, Minus, Plus, ExternalLink, ChevronRight } from 'lucide-react';
+import { BarChart3, Search, Building2, MessageSquare, Globe, TrendingUp, Users, Package, DollarSign, Clock, ArrowUpRight, ArrowDownRight, Minus, Plus, ExternalLink, ChevronRight, Check } from 'lucide-react';
 import { cn, formatCurrency, formatRelativeTime } from '@afriglobal/ui/lib/utils';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { supabase } from '@/lib/supabase';
@@ -33,6 +33,9 @@ interface Deal {
   currency: string;
   counterparty: string;
   lastActivity: string;
+  buyer_id?: string;
+  seller?: { name: string };
+  buyer?: { name: string };
 }
 
 interface KPI {
@@ -41,13 +44,14 @@ interface KPI {
   change?: string;
   changeType?: 'positive' | 'negative' | 'neutral';
   icon: React.ReactNode;
+  color?: 'success' | 'destructive' | 'primary';
 }
 
 const kpiCards: KPI[] = [
-  { label: 'Minhas Oportunidades', value: '12', change: '+3 esta semana', changeType: 'positive', icon: <Target className="h-5 w-5" /> },
-  { label: 'Chats Ativos', value: '5', change: '2 novos', changeType: 'positive', icon: <MessageSquare className="h-5 w-5" /> },
-  { label: 'Negócios em Curso', value: '3', change: '1 fechado', changeType: 'positive', icon: <Package className="h-5 w-5" /> },
-  { label: 'Rating Médio', value: '4.8', change: '+0.2', changeType: 'positive', icon: <TrendingUp className="h-5 w-5" /> },
+  { label: 'Minhas Oportunidades', value: '12', change: '+3 esta semana', changeType: 'positive', icon: <Target className="h-5 w-5" />, color: 'primary' },
+  { label: 'Chats Ativos', value: '5', change: '2 novos', changeType: 'positive', icon: <MessageSquare className="h-5 w-5" />, color: 'success' },
+  { label: 'Negócios em Curso', value: '3', change: '1 fechado', changeType: 'positive', icon: <Package className="h-5 w-5" />, color: 'success' },
+  { label: 'Rating Médio', value: '4.8', change: '+0.2', changeType: 'positive', icon: <TrendingUp className="h-5 w-5" />, color: 'primary' },
 ];
 
 const quickActions = [
@@ -190,7 +194,7 @@ export function Dashboard() {
       </div>
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "opportunities" | "deals" | "activity")} className="space-y-4">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="opportunities">Oportunidades ({opportunities.length})</TabsTrigger>
           <TabsTrigger value="deals">Negócios ({deals.length})</TabsTrigger>
@@ -246,7 +250,7 @@ export function Dashboard() {
                           </div>
                           <div className="text-right">
                             <div className="flex items-center justify-end gap-2">
-                              <Badge variant={opp.matchScore >= 80 ? 'success' : opp.matchScore >= 60 ? 'primary' : 'warning'}>
+                              <Badge variant={opp.matchScore >= 80 ? 'success' : opp.matchScore >= 60 ? 'default' : 'warning'}>
                                 Match {opp.matchScore}%
                               </Badge>
                               <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />

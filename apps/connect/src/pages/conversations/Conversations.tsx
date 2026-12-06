@@ -1,13 +1,11 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/components/ui/Card';
 import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/ui/Avatar';
-import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { cn, formatRelativeTime } from '@afriglobal/ui/lib/utils';
-import { Search, MessageSquare, Send, Paperclip, X, Check, Clock, AlertCircle } from 'lucide-react';
+import { Search, MessageSquare, Send, X, Paperclip } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/hooks/useAuthStore';
@@ -170,7 +168,7 @@ function ChatView({ conversationId, onClose }: { conversationId: string; onClose
       })
       .subscribe();
 
-    return () => supabase.removeChannel(channel);
+    return () => { supabase.removeChannel(channel); };
   }, [conversationId]);
 
   useEffect(() => {

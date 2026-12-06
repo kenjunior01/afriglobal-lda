@@ -5,8 +5,9 @@ import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@afriglobal/ui/components/ui/Table';
+import { Button } from '@afriglobal/ui/components/ui/Button';
 import { cn, formatCurrency, formatNumber, formatRelativeTime } from '@afriglobal/ui/lib/utils';
-import { TrendingUp, TrendingDown, Globe, DollarSign, Package, Users, AlertTriangle, Shield, Filter, Download, ChevronRight, BarChart3, LineChart, PieChart } from 'lucide-react';
+import { TrendingUp, TrendingDown, Globe, DollarSign, Package, Users, AlertTriangle, Shield, Filter, Download, ChevronRight } from 'lucide-react';
 
 const countries = [
   { code: 'MZ', name: 'Moçambique' },

@@ -6,9 +6,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/u
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
 import { cn, formatRelativeTime } from '@afriglobal/ui/lib/utils';
-import { MessageSquare, Send, X, Check, ChevronLeft, Plus, FileText, Download, Phone } from 'lucide-react';
+import { MessageSquare, Send, X, Check, ChevronLeft, Plus, FileText, Download, Phone, Shield } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { toast } from 'sonner';
 import { FileUpload } from '@afriglobal/ui/components/ui/FileUpload';
@@ -18,7 +18,7 @@ interface Conversation {
   id: string;
   dealId?: string;
   opportunityId?: string;
-  participants: { userId: string; name: string; avatar?: string; company: string; role: string }[];
+  participants: { userId: string; name: string; avatar?: string; company: string; role: string; verificationLevel?: number }[];
   lastMessage?: { content: string; senderId: string; createdAt: string };
   unreadCount: number;
   updatedAt: string;
@@ -249,7 +249,7 @@ export function Chat() {
                 {otherParticipant?.verificationLevel && (
                   <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
                     <Badge variant={`verification${otherParticipant?.verificationLevel}` as any} className="text-xs">
-                      N{otherParticipant?.verification_level}
+                      N{otherParticipant?.verificationLevel}
                     </Badge>
                   </div>
                 )}

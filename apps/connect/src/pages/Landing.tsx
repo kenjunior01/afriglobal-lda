@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent } from '@afriglobal/ui/components/ui/Card';
-import { ArrowRight, Check, Globe, Users, Shield, TrendingUp, Target, Zap, BarChart3 } from 'lucide-react';
+import { ArrowRight, Check, Globe, Users, Shield, TrendingUp, Target, Zap } from 'lucide-react';
 import { cn } from '@afriglobal/ui/lib/utils';
 
 const features = [
