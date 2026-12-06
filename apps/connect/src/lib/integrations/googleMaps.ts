@@ -318,3 +318,4 @@ class GoogleMapsService {
 
 export const googleMaps = GoogleMapsService.getInstance();
 export type { PlaceResult, AddressComponent, AutocompleteOptions };
+export { GoogleMapsService };

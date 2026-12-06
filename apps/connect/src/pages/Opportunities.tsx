@@ -4,13 +4,11 @@ import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/components/ui/Card';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Input } from '@afriglobal/ui/components/ui/Input';
-import { Label } from '@afriglobal/ui/components/ui/Label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
+import { Tabs, TabsList, TabsTrigger } from '@afriglobal/ui/components/ui/Tabs';
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
-import { Separator } from '@afriglobal/ui/components/ui/Separator';
-import { cn, formatRelativeTime } from '@afriglobal/ui/lib/utils';
-import { Search, Filter, ChevronRight, Globe, Building2, DollarSign, Package, TrendingUp, Target, ExternalLink } from 'lucide-react';
+import { formatRelativeTime } from '@afriglobal/ui/lib/utils';
+import { Search, ChevronRight, Globe, Building2, Target, Plus, Shield } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 
@@ -247,14 +245,6 @@ export function Opportunities() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Resultados ({filteredOpportunities.length})</CardTitle>
-          <div className="flex items-center gap-2">
-            <Tabs defaultValue="cards" className="hidden lg:flex">
-              <TabsList>
-                <TabsTrigger value="cards">Cards</TabsTrigger>
-                <TabsTrigger value="list">Lista</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
         </CardHeader>
         <CardContent className="pt-0">
           {isLoading ? (
@@ -306,11 +296,11 @@ export function Opportunities() {
                       </div>
                       <div className="flex flex-col items-end gap-2">
                         <div className="flex items-center gap-2">
-                          <Badge variant={opp.matchScore && opp.matchScore >= 80 ? 'success' : opp.matchScore && opp.matchScore >= 60 ? 'primary' : 'warning'}>
-                            Match {opp.matchScore || '—'}%
-                          </Badge>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                          <Badge variant={opp.matchScore && opp.matchScore >= 80 ? 'success' : opp.matchScore && opp.matchScore >= 60 ? 'default' : 'warning'}>
+                              Match {opp.matchScore || '—'}%
+                            </Badge>
+                          </div>
+                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                         <p className="text-body-xs text-muted-foreground">{formatRelativeTime(opp.createdAt)}</p>
                       </div>
                     </div>

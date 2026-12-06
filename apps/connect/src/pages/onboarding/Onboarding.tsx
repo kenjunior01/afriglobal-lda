@@ -7,14 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@afri
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Label } from '@afriglobal/ui/components/ui/Label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
-import { Textarea } from '@afriglobal/ui/components/ui/Textarea';
 import { FileUpload } from '@afriglobal/ui/components/ui/FileUpload';
 import { Checkbox } from '@afriglobal/ui/components/ui/Checkbox';
 import { cn } from '@afriglobal/ui/lib/utils';
-import { MapPin, Loader2, User, Building2, DollarSign, Shield, Package, Check, ArrowLeft, ArrowRight } from 'lucide-react';
-import { googleMaps } from '@/lib/integrations/googleMaps';
+import { MapPin, Loader2, User, Building2, DollarSign, Shield, Package, Check, ArrowLeft, ArrowRight, Globe } from 'lucide-react';
+import { googleMaps, GoogleMapsService } from '@/lib/integrations/googleMaps';
 import { supabase } from '@/lib/supabase';
-import { useAuthStore } from '@/hooks/useAuthStore';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
@@ -58,11 +56,6 @@ const commercialSchema = z.object({
   markets: z.array(z.string()).optional(),
   needs: z.array(z.string()).optional(),
 });
-
-type AccountForm = z.infer<typeof accountSchema>;
-type CompanyForm = z.infer<typeof companySchema>;
-type VerificationForm = z.infer<typeof verificationSchema>;
-type CommercialForm = z.infer<typeof commercialSchema>;
 
 const sectors = [
   { value: 'agriculture', label: 'Agricultura e Agroindústria' },
@@ -269,7 +262,6 @@ function AddressAutocomplete({
 
 export function Onboarding() {
   const navigate = useNavigate();
-  const { setProfile, setCompany, user } = useAuthStore();
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
 
@@ -428,7 +420,7 @@ export function Onboarding() {
                       <button
                         key={type.value}
                         type="button"
-                        onClick={() => { accountForm.setValue('accountType', type.value); }}
+                        onClick={() => { accountForm.setValue('accountType', type.value as 'company' | 'investor' | 'service_provider' | 'freelancer'); }}
                         className={cn(
                           'p-4 border-2 rounded-xl text-left transition-all',
                           watchAccountType === type.value
@@ -437,7 +429,9 @@ export function Onboarding() {
                         )}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="p-2 rounded-lg bg-primary/10 text-primary">{type.icon}</div>
+                          <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                            <type.icon className="h-5 w-5" />
+                          </div>
                           <div>
                             <p className="font-medium">{type.label}</p>
                             <p className="text-body-xs text-muted-foreground">{type.desc}</p>
@@ -507,7 +501,9 @@ export function Onboarding() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="geoFocus">Geografia de interesse</Label>
-                    <Select multiple defaultValue={['MZ']}>
+                    <Select
+                      value={['MZ'].join(', ')}
+                    >
                       <SelectTrigger><SelectValue placeholder="Selecionar países..." /></SelectTrigger>
                       <SelectContent>
                         {countries.map(c => <SelectItem key={c.code} value={c.code}>{c.name} ({c.code})</SelectItem>)}
@@ -551,7 +547,6 @@ export function Onboarding() {
                     <Select
                       value={watchCompanyCountry}
                       onValueChange={(v) => companyForm.setValue('country', v)}
-                      error={companyForm.formState.errors.country?.message}
                     >
                       <SelectTrigger><SelectValue placeholder="Selecionar país" /></SelectTrigger>
                       <SelectContent>
@@ -564,7 +559,6 @@ export function Onboarding() {
                     <Select
                       value={companyForm.watch('sector')}
                       onValueChange={(v) => companyForm.setValue('sector', v)}
-                      error={companyForm.formState.errors.sector?.message}
                     >
                       <SelectTrigger><SelectValue placeholder="Selecionar setor" /></SelectTrigger>
                       <SelectContent>
@@ -575,9 +569,8 @@ export function Onboarding() {
                   <div className="space-y-2">
                     <Label htmlFor="size">Tamanho *</Label>
                     <Select
-                      value={companyForm.watch('size')}
-                      onValueChange={(v) => companyForm.setValue('size', v)}
-                      error={companyForm.formState.errors.size?.message}
+                      value={companyForm.watch('size') as 'micro' | 'small' | 'medium' | 'large'}
+                      onValueChange={(v) => companyForm.setValue('size', v as 'micro' | 'small' | 'medium' | 'large')}
                     >
                       <SelectTrigger><SelectValue placeholder="Selecionar tamanho" /></SelectTrigger>
                       <SelectContent>
@@ -608,11 +601,11 @@ export function Onboarding() {
                   <div className="space-y-2">
                     <Label htmlFor="address">Endereço</Label>
                     <AddressAutocomplete
-                      value={companyForm.watch('address')}
+                      value={companyForm.watch('address') || ''}
                       onChange={(value) => companyForm.setValue('address', value)}
                       onPlaceSelect={(place) => {
                         if (place.address_components) {
-                          const components = googleMaps.formatAddressComponents(place.address_components);
+                          const components = GoogleMapsService.formatAddressComponents(place.address_components);
                           if (components.city) companyForm.setValue('city', components.city);
                           if (components.country) {
                             const country = countries.find(c => c.name === components.country || c.code === components.country);
@@ -704,15 +697,15 @@ export function Onboarding() {
               <div className="space-y-2">
                 <Label>Certificações da empresa</Label>
                 <Select
-                  multiple
-                  value={commercialForm.watch('certifications')}
-                  onValueChange={(v) => commercialForm.setValue('certifications', v)}
+                  value={commercialForm.watch('certifications')?.join(', ') || ''}
+                  onValueChange={(v) => commercialForm.setValue('certifications', v.split(', ').filter(Boolean))}
                 >
                   <SelectTrigger><SelectValue placeholder="Selecionar certificações..." /></SelectTrigger>
                   <SelectContent>
                     {['HACCP', 'ISO 9001', 'ISO 14001', 'ISO 22000', 'GlobalGAP', 'Orgânico', 'Fair Trade', 'Rainforest Alliance', 'UTZ', 'BRC', 'IFS', 'FSSC 22000', 'Halal', 'Kosher'].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                   </SelectContent>
                 </Select>
+                <p className="text-body-xs text-muted-foreground">Separe múltiplas certificações com vírgula</p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="capacity">Capacidade de produção/fornecimento</Label>
@@ -722,28 +715,28 @@ export function Onboarding() {
                 <div className="space-y-2">
                   <Label>Mercados-alvo (países onde quer atuar)</Label>
                   <Select
-                    multiple
-                    value={commercialForm.watch('markets')}
-                    onValueChange={(v) => commercialForm.setValue('markets', v)}
+                    value={commercialForm.watch('markets')?.join(', ') || ''}
+                    onValueChange={(v) => commercialForm.setValue('markets', v.split(', ').filter(Boolean))}
                   >
                     <SelectTrigger><SelectValue placeholder="Selecionar países..." /></SelectTrigger>
                     <SelectContent>
                       {countries.map((c) => <SelectItem key={c.code} value={c.code}>{c.name} ({c.code})</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  <p className="text-body-xs text-muted-foreground">Separe múltiplos países com vírgula</p>
                 </div>
                 <div className="space-y-2">
                   <Label>Necessidades de negócio</Label>
                   <Select
-                    multiple
-                    value={commercialForm.watch('needs')}
-                    onValueChange={(v) => commercialForm.setValue('needs', v)}
+                    value={commercialForm.watch('needs')?.join(', ') || ''}
+                    onValueChange={(v) => commercialForm.setValue('needs', v.split(', ').filter(Boolean))}
                   >
                     <SelectTrigger><SelectValue placeholder="Selecionar necessidades..." /></SelectTrigger>
                     <SelectContent>
                       {['Compradores', 'Fornecedores', 'Parceiros logísticos', 'Distribuidores', 'Investidores', 'Financiamento', 'Tecnologia', 'Certificações'].map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  <p className="text-body-xs text-muted-foreground">Separe múltiplas necessidades com vírgula</p>
                 </div>
               </div>
             </CardContent>
@@ -828,7 +821,7 @@ export function Onboarding() {
               i === currentStep ? 'bg-primary/10 text-primary' :
               'bg-muted text-muted-foreground'
             )}>
-              {i < currentStep ? <Check className="h-5 w-5" /> : step.icon}
+              {i < currentStep ? <Check className="h-5 w-5" /> : <step.icon className="h-5 w-5" />}
             </div>
             <span className={cn('text-body-xs mt-1', i <= currentStep ? 'text-foreground' : 'text-muted-foreground')}>
               {step.title}

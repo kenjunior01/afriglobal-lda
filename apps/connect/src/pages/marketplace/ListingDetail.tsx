@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/compone
 import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/ui/Avatar';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
-import { cn, formatNumber, formatCurrency } from '@afriglobal/ui/lib/utils';
-import { Building2, Globe, Package, DollarSign, Check, Star, MapPin, Phone, Mail, Users, TrendingUp, ExternalLink, MessageSquare, ChevronRight, Share2, Download, Flag } from 'lucide-react';
+import { cn } from '@afriglobal/ui/lib/utils';
+import { Building2, Globe, Package, DollarSign, Users, TrendingUp, ExternalLink, MessageSquare, Share2, Flag } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/hooks/useAuthStore';
