@@ -1,14 +1,11 @@
-import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/components/ui/Card';
 import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/ui/Avatar';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
-import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
-import { Separator } from '@afriglobal/ui/components/ui/Separator';
-import { cn, formatRelativeTime, formatNumber, formatCurrency } from '@afriglobal/ui/lib/utils';
-import { Building2, Globe, Package, DollarSign, Shield, Check, Star, MapPin, Phone, Mail, Globe as GlobeIcon, Users, TrendingUp, Award, Clock, ExternalLink, MessageSquare, ChevronRight, Share2, Download, Flag } from 'lucide-react';
+import { cn, formatNumber, formatCurrency } from '@afriglobal/ui/lib/utils';
+import { Building2, Globe, Package, DollarSign, Check, Star, MapPin, Phone, Mail, Users, TrendingUp, ExternalLink, MessageSquare, ChevronRight, Share2, Download, Flag } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/hooks/useAuthStore';
@@ -75,7 +72,6 @@ const countriesData: Record<string, string> = {
 export function ListingDetail() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuthStore();
-  const [showContact, setShowContact] = useState(false);
 
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', id],
@@ -118,7 +114,6 @@ export function ListingDetail() {
     );
   }
 
-  const countryName = countriesData[listing.companyCountry] || listing.companyCountry;
   const typeInfo = typeLabels[listing.type];
   const urgencyInfo = urgencyLabels[listing.urgency];
 
@@ -127,7 +122,8 @@ export function ListingDetail() {
       toast.error('Faça login para contactar');
       return;
     }
-    setShowContact(true);
+    // Navigate to conversations or open chat
+    window.location.href = `/conversations`;
   };
 
   const handleShare = async () => {

@@ -6,10 +6,11 @@ import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
-import { cn, formatCurrency, formatRelativeTime } from '@afriglobal/ui/lib/utils';
-import { Search, Filter, ChevronRight, Globe, Building2, DollarSign, Package, TrendingUp, Target, ExternalLink, Plus } from 'lucide-react';
+import { cn, formatCurrency } from '@afriglobal/ui/lib/utils';
+import { Search, ChevronRight, Globe, Building2, DollarSign, Package, TrendingUp, Target, Plus, Users, Filter } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
+import { KPICard, RegionalStatsWidget, MapWidget } from '@/components/widgets';
 
 interface Listing {
   id: string;
@@ -39,7 +40,6 @@ const typeLabels: Record<string, { label: string; color: string }> = {
   investment: { label: 'Investimento', color: 'warning' },
   service: { label: 'Serviço', color: 'info' },
 };
-
 
 const countries = [
   { code: 'MZ', name: 'Moçambique' },
@@ -73,11 +73,34 @@ const sectors = [
   { value: 'other', label: 'Outro' },
 ];
 
+// African countries for map widget
+const africanCountries = [
+  { code: 'MZ', name: 'Moçambique', center: { lat: -18.6657, lng: 35.5296 }, value: 125000 },
+  { code: 'ZA', name: 'África do Sul', center: { lat: -30.5595, lng: 22.9375 }, value: 285000 },
+  { code: 'KE', name: 'Quénia', center: { lat: -0.0236, lng: 37.9062 }, value: 98000 },
+  { code: 'NG', name: 'Nigéria', center: { lat: 9.0820, lng: 8.6753 }, value: 156000 },
+  { code: 'GH', name: 'Gana', center: { lat: 7.9465, lng: -1.0232 }, value: 67000 },
+  { code: 'EG', name: 'Egito', center: { lat: 26.8206, lng: 30.8025 }, value: 134000 },
+  { code: 'AO', name: 'Angola', center: { lat: -11.2027, lng: 17.8739 }, value: 45000 },
+  { code: 'MA', name: 'Marrocos', center: { lat: 31.7917, lng: -7.0926 }, value: 89000 },
+  { code: 'ET', name: 'Etiópia', center: { lat: 9.1450, lng: 40.4897 }, value: 56000 },
+  { code: 'TZ', name: 'Tanzânia', center: { lat: -6.3690, lng: 34.8888 }, value: 42000 },
+];
+
+// Regional stats for marketplace
+const marketplaceRegionalStats = [
+  { code: 'MZ', name: 'Moçambique', value: 45, change: 12, unit: 'listagens', color: '#10b981' },
+  { code: 'ZA', name: 'África do Sul', value: 89, change: 8, unit: 'listagens', color: '#3b82f6' },
+  { code: 'KE', name: 'Quénia', value: 34, change: 15, unit: 'listagens', color: '#f59e0b' },
+  { code: 'NG', name: 'Nigéria', value: 67, change: 5, unit: 'listagens', color: '#8b5cf6' },
+];
+
 export function Marketplace() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedSector, setSelectedSector] = useState<string>('all');
   const [selectedCountry, setSelectedCountry] = useState<string>('all');
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ['marketplace', searchQuery, selectedType, selectedSector, selectedCountry],
@@ -111,8 +134,16 @@ export function Marketplace() {
     },
   });
 
+  // Compute stats
+  const totalListings = listings.length;
+  const sellListings = listings.filter(l => l.type === 'sell').length;
+  const buyListings = listings.filter(l => l.type === 'buy').length;
+  const partnershipListings = listings.filter(l => l.type === 'partnership').length;
+  const uniqueCountries = new Set(listings.flatMap(l => l.targetCountries)).size;
+
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-display-sm font-bold text-foreground">Marketplace B2B</h1>
@@ -123,6 +154,72 @@ export function Marketplace() {
         </Button>
       </div>
 
+      {/* KPI Stats Row */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <KPICard
+          label="Total de Listagens"
+          value={totalListings}
+          change="+12% vs mês anterior"
+          changeType="positive"
+          icon={<Package className="h-5 w-5" />}
+          color="primary"
+          subtitle={`Em ${uniqueCountries} países`}
+        />
+        <KPICard
+          label="Ofertas (Sell)"
+          value={sellListings}
+          change="+8%"
+          changeType="positive"
+          icon={<TrendingUp className="h-5 w-5" />}
+          color="success"
+        />
+        <KPICard
+          label="Procuras (Buy)"
+          value={buyListings}
+          change="+15%"
+          changeType="positive"
+          icon={<Target className="h-5 w-5" />}
+          color="destructive"
+        />
+        <KPICard
+          label="Parcerias"
+          value={partnershipListings}
+          change="+5%"
+          changeType="positive"
+          icon={<Users className="h-5 w-5" />}
+          color="primary"
+        />
+        <KPICard
+          label="Países Ativos"
+          value={uniqueCountries}
+          change="1 novo esta semana"
+          changeType="positive"
+          icon={<Globe className="h-5 w-5" />}
+          color="info"
+        />
+      </div>
+
+      {/* Map & Regional Stats */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <MapWidget
+            title="Atividade no Marketplace"
+            subtitle="Volume de listagens por país africano"
+            regions={africanCountries}
+            height="h-[300px]"
+          />
+        </div>
+        <div>
+          <RegionalStatsWidget
+            title="Listagens por País"
+            subtitle="Top países com mais oportunidades"
+            stats={marketplaceRegionalStats}
+            className=""
+          />
+        </div>
+      </div>
+
+      {/* Filters Card */}
       <Card>
         <CardContent className="p-4 pt-6">
           <div className="flex flex-col lg:flex-row gap-4">
@@ -155,13 +252,29 @@ export function Marketplace() {
                 {countries.map((c) => <SelectItem key={c.code} value={c.code}>{c.name} ({c.code})</SelectItem>)}
               </SelectContent>
             </Select>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="icon" onClick={() => setViewMode('list')} className={viewMode === 'list' ? 'bg-primary text-primary-foreground' : ''}>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+              </Button>
+              <Button variant="outline" size="icon" onClick={() => setViewMode('grid')} className={viewMode === 'grid' ? 'bg-primary text-primary-foreground' : ''}>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
 
+      {/* Results */}
       <Card>
         <CardHeader>
-          <CardTitle>Listagens ({listings.length})</CardTitle>
+          <div className="flex flex-row items-center justify-between">
+            <CardTitle>Listagens ({listings.length})</CardTitle>
+            {selectedType !== 'all' || selectedSector !== 'all' || selectedCountry !== 'all' || searchQuery && (
+              <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setSelectedType('all'); setSelectedSector('all'); setSelectedCountry('all'); }}>
+                <Filter className="h-4 w-4 mr-1" /> Limpar filtros
+              </Button>
+            )}
+          </div>
         </CardHeader>
         <CardContent className="pt-0">
           {isLoading ? (
@@ -178,31 +291,50 @@ export function Marketplace() {
             </div>
           ) : listings.length === 0 ? (
             <div className="text-center py-16">
+              <Package className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
               <h3 className="text-heading-sm font-semibold mb-2">Nenhuma listagem encontrada</h3>
               <p className="text-body text-muted-foreground mb-6">Ajuste os filtros ou crie a sua listagem.</p>
               <Button asChild><Link to="/marketplace/create">Criar listagem</Link></Button>
             </div>
           ) : (
             <ScrollArea className="max-h-[700px]">
-              <div className="space-y-3">
+              <div className={viewMode === 'grid' ? 'grid sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'space-y-3'}>
                 {listings.map((listing) => (
                   <Link key={listing.id} to={`/marketplace/${listing.id}`} className="block">
-                    <div className="flex items-start gap-4 p-4 border rounded-lg hover:bg-accent/50 transition-colors">
-                      <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <div className={cn(
+                      "flex items-start gap-4 p-4 border rounded-lg hover:bg-accent/50 transition-colors group",
+                      viewMode === 'grid' && "flex-col items-center text-center gap-3"
+                    )}>
+                      <div className={cn(
+                        "flex-shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center",
+                        viewMode === 'grid' && "mx-auto"
+                      )}>
                         <Building2 className="h-6 w-6 text-primary" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
+                      <div className={cn("flex-1 min-w-0", viewMode === 'grid' && "w-full")}>
+                        <div className={cn("flex items-center gap-2 flex-wrap", viewMode === 'grid' && "justify-center")}>
                           <h4 className="font-medium text-foreground truncate">{listing.title}</h4>
                           <Badge variant={typeLabels[listing.type]?.color as any}>{typeLabels[listing.type]?.label}</Badge>
                         </div>
-                        <p className="text-body-sm text-muted-foreground truncate mt-1">{listing.description}</p>
-                        <div className="flex items-center gap-3 mt-2 flex-wrap text-body-xs text-muted-foreground">
+                        <p className={cn("text-body-sm text-muted-foreground truncate mt-1", viewMode === 'grid' && "line-clamp-2")}>{listing.description}</p>
+                        <div className={cn("flex items-center gap-3 mt-2 flex-wrap text-body-xs text-muted-foreground", viewMode === 'grid' && "justify-center")}>
                           <span className="flex items-center gap-1"><Globe className="h-3 w-3" />{listing.targetCountries.slice(0, 3).join(', ')}</span>
                           <span className="flex items-center gap-1"><Building2 className="h-3 w-3" />{listing.companyName}</span>
+                          {(listing.priceMin || listing.priceMax) && (
+                            <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" />
+                              {listing.priceMin && listing.priceMax ? `${formatCurrency(listing.priceMin!)} - ${formatCurrency(listing.priceMax!)}` : listing.priceMin ? `a partir de ${formatCurrency(listing.priceMin!)}` : `até ${formatCurrency(listing.priceMax!)}`}
+                              {listing.currency}
+                            </span>
+                          )}
+                          {(listing.volumeMin || listing.volumeMax) && (
+                            <span className="flex items-center gap-1"><Package className="h-3 w-3" />
+                              {listing.volumeMin && listing.volumeMax ? `${listing.volumeMin!.toLocaleString()} - ${listing.volumeMax!.toLocaleString()}` : listing.volumeMin ? `mín ${listing.volumeMin!.toLocaleString()}` : `máx ${listing.volumeMax!.toLocaleString()}`}
+                              {listing.volumeUnit}
+                            </span>
+                          )}
                         </div>
                       </div>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      {viewMode === 'list' && <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />}
                     </div>
                   </Link>
                 ))}

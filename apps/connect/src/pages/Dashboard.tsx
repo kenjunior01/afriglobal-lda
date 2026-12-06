@@ -3,62 +3,49 @@ import { Link } from 'react-router-dom';
 import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/components/ui/Card';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/ui/Avatar';
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
-import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
-import { BarChart3, Search, Building2, MessageSquare, Globe, TrendingUp, Users, Package, DollarSign, Clock, ArrowUpRight, ArrowDownRight, Minus, Plus, ExternalLink, ChevronRight, Check } from 'lucide-react';
-import { cn, formatCurrency, formatRelativeTime } from '@afriglobal/ui/lib/utils';
+import { 
+  Search, Building2, MessageSquare, Globe, 
+  Plus, Package, ChevronRight, Check, Target,
+  MapPin
+} from 'lucide-react';
+import { formatCurrency, formatRelativeTime, formatNumber } from '@afriglobal/ui/lib/utils';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
+import { 
+  KPICard, ChartCard, MapWidget, ActivityFeed, RegionalStatsWidget,
+  CorridorWidget, PipelineWidget
+} from '@/components/widgets';
 
-interface Opportunity {
-  id: string;
-  type: 'buy' | 'sell' | 'partnership' | 'investment' | 'service';
-  title: string;
-  sector: string;
-  targetCountries: string[];
-  matchScore: number;
-  companyName: string;
-  companyCountry: string;
-  companyVerification: number;
-  createdAt: string;
-}
-
-interface Deal {
-  id: string;
-  status: string;
-  value: number;
-  currency: string;
-  counterparty: string;
-  lastActivity: string;
-  buyer_id?: string;
-  seller?: { name: string };
-  buyer?: { name: string };
-}
-
-interface KPI {
-  label: string;
-  value: string | number;
-  change?: string;
-  changeType?: 'positive' | 'negative' | 'neutral';
-  icon: React.ReactNode;
-  color?: 'success' | 'destructive' | 'primary';
-}
-
-const kpiCards: KPI[] = [
-  { label: 'Minhas Oportunidades', value: '12', change: '+3 esta semana', changeType: 'positive', icon: <Target className="h-5 w-5" />, color: 'primary' },
-  { label: 'Chats Ativos', value: '5', change: '2 novos', changeType: 'positive', icon: <MessageSquare className="h-5 w-5" />, color: 'success' },
-  { label: 'Negócios em Curso', value: '3', change: '1 fechado', changeType: 'positive', icon: <Package className="h-5 w-5" />, color: 'success' },
-  { label: 'Rating Médio', value: '4.8', change: '+0.2', changeType: 'positive', icon: <TrendingUp className="h-5 w-5" />, color: 'primary' },
+// African countries data for map
+const africanCountries = [
+  { code: 'MZ', name: 'Moçambique', center: { lat: -18.6657, lng: 35.5296 }, value: 125000 },
+  { code: 'ZA', name: 'África do Sul', center: { lat: -30.5595, lng: 22.9375 }, value: 285000 },
+  { code: 'KE', name: 'Quénia', center: { lat: -0.0236, lng: 37.9062 }, value: 98000 },
+  { code: 'NG', name: 'Nigéria', center: { lat: 9.0820, lng: 8.6753 }, value: 156000 },
+  { code: 'GH', name: 'Gana', center: { lat: 7.9465, lng: -1.0232 }, value: 67000 },
+  { code: 'EG', name: 'Egito', center: { lat: 26.8206, lng: 30.8025 }, value: 134000 },
+  { code: 'AO', name: 'Angola', center: { lat: -11.2027, lng: 17.8739 }, value: 45000 },
+  { code: 'MA', name: 'Marrocos', center: { lat: 31.7917, lng: -7.0926 }, value: 89000 },
+  { code: 'ET', name: 'Etiópia', center: { lat: 9.1450, lng: 40.4897 }, value: 56000 },
+  { code: 'TZ', name: 'Tanzânia', center: { lat: -6.3690, lng: 34.8888 }, value: 42000 },
+  { code: 'UG', name: 'Uganda', center: { lat: 1.3733, lng: 32.2903 }, value: 28000 },
+  { code: 'RW', name: 'Ruanda', center: { lat: -1.9403, lng: 29.8739 }, value: 18000 },
+  { code: 'ZW', name: 'Zimbabué', center: { lat: -19.0154, lng: 29.1549 }, value: 34000 },
+  { code: 'ZM', name: 'Zâmbia', center: { lat: -13.1339, lng: 27.8493 }, value: 22000 },
+  { code: 'BW', name: 'Botswana', center: { lat: -22.3285, lng: 24.6849 }, value: 15000 },
+  { code: 'MW', name: 'Malawi', center: { lat: -13.2543, lng: 34.3015 }, value: 12000 },
 ];
 
-const quickActions = [
-  { label: 'Nova Oportunidade', href: '/marketplace/create', icon: Plus, color: 'primary' },
-  { label: 'Ver Matches', href: '/opportunities', icon: Search, color: 'secondary' },
-  { label: 'Nova Conversa', href: '/conversations', icon: MessageSquare, color: 'success' },
-  { label: 'Intelligence', href: '/intelligence', icon: Globe, color: 'info' },
+// Demo corridors for map
+const demoCorridors = [
+  { from: 'Maputo (MZ)', to: 'Joanesburgo (ZA)', fromCoords: [-25.9692, 32.5732] as [number, number], toCoords: [-26.2041, 28.0473] as [number, number], volume: 45000, time: '2-3 dias', cost: 0.12, reliability: 92, modes: 'Rodoviário/Ferroviário', status: 'operational' as const },
+  { from: 'Beira (MZ)', to: 'Harare (ZW)', fromCoords: [-19.8333, 34.8500] as [number, number], toCoords: [-17.8292, 31.0522] as [number, number], volume: 28000, time: '4 dias', cost: 0.15, reliability: 88, modes: 'Rodoviário', status: 'operational' as const },
+  { from: 'Nacala (MZ)', to: 'Lilongwe (MW)', fromCoords: [-14.5428, 40.6728] as [number, number], toCoords: [-13.9833, 33.7833] as [number, number], volume: 18000, time: '5 dias', cost: 0.18, reliability: 85, modes: 'Ferroviário/Rodoviário', status: 'partial' as const },
+  { from: 'Mombasa (KE)', to: 'Kampala (UG)', fromCoords: [-4.0435, 39.6682] as [number, number], toCoords: [0.3476, 32.5825] as [number, number], volume: 62000, time: '4 dias', cost: 0.14, reliability: 90, modes: 'Ferroviário/Rodoviário', status: 'operational' as const },
+  { from: 'Lagos (NG)', to: 'Kano (NG)', fromCoords: [6.5244, 3.3792] as [number, number], toCoords: [12.0022, 8.5919] as [number, number], volume: 38000, time: '3 dias', cost: 0.11, reliability: 87, modes: 'Rodoviário/Ferroviário', status: 'operational' as const },
 ];
 
 const typeLabels: Record<string, { label: string; color: string }> = {
@@ -82,9 +69,37 @@ const statusLabels: Record<string, { label: string; color: string }> = {
   cancelled: { label: 'Cancelado', color: 'muted' },
 };
 
+// Regional stats
+const regionalStats = [
+  { code: 'MZ', name: 'Moçambique', value: 125000, change: 12, unit: 'ton', color: '#10b981' },
+  { code: 'ZA', name: 'África do Sul', value: 285000, change: 8, unit: 'ton', color: '#3b82f6' },
+  { code: 'KE', name: 'Quénia', value: 98000, change: 15, unit: 'ton', color: '#f59e0b' },
+  { code: 'NG', name: 'Nigéria', value: 156000, change: 5, unit: 'ton', color: '#8b5cf6' },
+];
+
+// Pipeline stages
+const pipelineStages = [
+  { id: 'prospecting', name: 'Prospecção', count: 45, value: 1250000, conversion: 12, color: '#3b82f6' },
+  { id: 'qualification', name: 'Qualificação', count: 28, value: 890000, conversion: 28, color: '#f59e0b' },
+  { id: 'proposal', name: 'Proposta', count: 15, value: 680000, conversion: 45, color: '#8b5cf6' },
+  { id: 'negotiation', name: 'Negociação', count: 8, value: 420000, conversion: 65, color: '#f59e0b' },
+  { id: 'closed', name: 'Fechado', count: 5, value: 285000, conversion: 100, color: '#10b981' },
+];
+
+// Demo activities for activity feed
+const demoActivities = [
+  { id: '1', type: 'payment_received' as const, title: 'Pagamento confirmado', description: '$45.000 recebidos — Milho para Malawi', time: 'Há 15 min', amount: 45000, currency: '$' },
+  { id: '2', type: 'match' as const, title: 'Novo match 92%', description: 'Exportador de caju no Gana procura parceiro logístico', time: 'Há 4 horas' },
+  { id: '3', type: 'verification' as const, title: 'Nova empresa verificada', description: 'AgroTech Quénia — Verificação Nível 3', time: 'Há 6 horas' },
+  { id: '4', type: 'alert' as const, title: 'Alerta Intelligence', description: 'Novo requisito fitossanitário na Zâmbia afeta exportação de soja', time: 'Ontem' },
+  { id: '5', type: 'deal' as const, title: 'Deal fechado', description: 'Contrato assinado — $28.500 — Feijão para Zâmbia', time: 'Há 2 horas', amount: 28500, currency: '$' },
+  { id: '6', type: 'message' as const, title: 'Nova mensagem', description: 'Comprador pediu amostra de caju', time: 'Há 30 min' },
+  { id: '7', type: 'payment_received' as const, title: 'Pagamento recebido', description: '$12.300 recebidos — Caju para Vietname', time: 'Há 3 horas', amount: 12300, currency: '$' },
+];
+
 export function Dashboard() {
   const { profile, company } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<'opportunities' | 'deals' | 'activity'>('opportunities');
+  const [activeTab, setActiveTab] = useState<'opportunities' | 'deals' | 'activity' | 'map'>('opportunities');
 
   const { data: opportunities = [], isLoading: oppLoading } = useQuery({
     queryKey: ['my-opportunities', profile?.id],
@@ -99,7 +114,7 @@ export function Dashboard() {
         .order('created_at', { ascending: false })
         .limit(10);
       if (error) throw error;
-      return data as Opportunity[];
+      return data as any[];
     },
     enabled: !!company?.id,
   });
@@ -118,7 +133,7 @@ export function Dashboard() {
         .order('updated_at', { ascending: false })
         .limit(10);
       if (error) throw error;
-      return data as Deal[];
+      return data as any[];
     },
     enabled: !!company?.id,
   });
@@ -144,61 +159,95 @@ export function Dashboard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {quickActions.map((action) => (
-            <Button
-              key={action.label}
-              variant={action.color === 'primary' ? 'default' : action.color === 'success' ? 'success' : action.color === 'info' ? 'default' : 'outline'}
-              asChild
-              size="sm"
-              className={cn('gap-1.5', action.color === 'info' && 'bg-info/10 text-info hover:bg-info/20')}
-            >
-              <Link to={action.href}>
-                <action.icon className="h-4 w-4" />
-                {action.label}
-              </Link>
-            </Button>
-          ))}
+          <Button asChild variant="default" size="sm"><Link to="/marketplace/create"><Plus className="h-4 w-4 mr-2" />Nova Oportunidade</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link to="/opportunities"><Search className="h-4 w-4 mr-2" />Ver Matches</Link></Button>
+          <Button asChild variant="success" size="sm"><Link to="/conversations"><MessageSquare className="h-4 w-4 mr-2" />Nova Conversa</Link></Button>
+          <Button asChild variant="default" size="sm"><Link to="/intelligence"><Globe className="h-4 w-4 mr-2" />Intelligence</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link to="/map"><MapPin className="h-4 w-4 mr-2" />Mapa Regional</Link></Button>
         </div>
       </div>
 
       {/* KPI Cards */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpiCards.map((kpi) => (
-          <Card key={kpi.label} className="hover:border-primary/50 transition-colors">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-body-sm text-muted-foreground">{kpi.label}</p>
-                  <p className="text-display-sm font-bold text-foreground mt-1">{kpi.value}</p>
-                  {kpi.change && (
-                    <p className={cn(
-                      'text-body-xs mt-1 flex items-center gap-1',
-                      kpi.changeType === 'positive' && 'text-success',
-                      kpi.changeType === 'negative' && 'text-destructive',
-                      kpi.changeType === 'neutral' && 'text-muted-foreground'
-                    )}>
-                      {kpi.changeType === 'positive' && <ArrowUpRight className="h-3 w-3" />}
-                      {kpi.changeType === 'negative' && <ArrowDownRight className="h-3 w-3" />}
-                      {kpi.changeType === 'neutral' && <Minus className="h-3 w-3" />}
-                      {kpi.change}
-                    </p>
-                  )}
-                </div>
-                <div className={cn('p-2 rounded-xl', kpi.color === 'success' ? 'bg-success/10' : kpi.color === 'destructive' ? 'bg-destructive/10' : 'bg-primary/10')}>
-                  {kpi.icon}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+        <KPICard
+          label="Oportunidades Ativas"
+          value={opportunities.length}
+          change="+3 esta semana"
+          changeType="positive"
+          icon={<Target className="h-5 w-5" />}
+          color="primary"
+          subtitle={`De ${opportunities.filter(o => (o as any).type === 'sell').length} ofertas`}
+        />
+        <KPICard
+          label="Chats Ativos"
+          value={deals.filter(d => (d as any).status === 'negotiating').length + 3}
+          change="2 novos hoje"
+          changeType="positive"
+          icon={<MessageSquare className="h-5 w-5" />}
+          color="success"
+          subtitle={`${deals.length} negócios totais`}
+        />
+        <KPICard
+          label="Negócios em Curso"
+          value={deals.filter(d => ['negotiating', 'agreed', 'contract_signed'].includes((d as any).status)).length}
+          change="1 fechado hoje"
+          changeType="positive"
+          icon={<Package className="h-5 w-5" />}
+          color="success"
+          subtitle={`$${formatNumber(deals.reduce((sum, d) => sum + (d as any).value, 0))} em pipeline`}
+        />
+        <KPICard
+          label="Rating da Empresa"
+          value={company?.verification_level ? `${company.verification_level}/4` : 'N/A'}
+          change={company?.verification_level ? 'Verificado' : 'Pendente'}
+          changeType="positive"
+          icon={<Check className="h-5 w-5" />}
+          color="primary"
+          subtitle={company?.verification_level ? `Nível ${company.verification_level}` : 'Aguardando verificação'}
+        />
+      </div>
+
+      {/* Regional Map & Stats */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <MapWidget
+            title="Atividade Regional"
+            subtitle="Volume de oportunidades por país africano"
+            regions={africanCountries}
+            onRegionClick={(region) => console.log('Region clicked:', region)}
+            height="h-[350px]"
+          />
+        </div>
+        <div>
+          <RegionalStatsWidget
+            title="Volume por País"
+            subtitle="Top 4 países por volume de oportunidades"
+            stats={regionalStats}
+            className=""
+          />
+        </div>
+      </div>
+
+      {/* Pipeline & Corridor Map */}
+      <div className="grid lg:grid-cols-2 gap-6">
+        <PipelineWidget
+          title="Pipeline de Vendas"
+          subtitle="Acompanhe suas oportunidades do lead ao fechamento"
+          stages={pipelineStages}
+        />
+        <CorridorWidget
+          corridors={demoCorridors}
+          height="h-[350px]"
+        />
       </div>
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "opportunities" | "deals" | "activity")} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-3">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="space-y-4">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="opportunities">Oportunidades ({opportunities.length})</TabsTrigger>
           <TabsTrigger value="deals">Negócios ({deals.length})</TabsTrigger>
-          <TabsTrigger value="activity">Atividade Recente</TabsTrigger>
+          <TabsTrigger value="activity">Atividade ({demoActivities.length})</TabsTrigger>
+          <TabsTrigger value="map">Mapa Regional</TabsTrigger>
         </TabsList>
 
         <TabsContent value="opportunities">
@@ -234,7 +283,7 @@ export function Dashboard() {
               ) : (
                 <ScrollArea className="max-h-[500px]">
                   <div className="space-y-3">
-                    {opportunities.map((opp) => (
+                    {opportunities.map((opp: any) => (
                       <Link key={opp.id} to={`/marketplace/${opp.id}`} className="block">
                         <div className="flex items-center gap-4 p-4 border rounded-lg hover:bg-accent/50 transition-colors group">
                           <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -243,19 +292,19 @@ export function Dashboard() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <h4 className="font-medium text-foreground truncate">{opp.title}</h4>
-                              <Badge variant={typeLabels[opp.type]?.color as any}>{typeLabels[opp.type]?.label}</Badge>
-                              <Badge variant="outline">{opp.sector}</Badge>
+                              <Badge variant={typeLabels[(opp as any).type]?.color as any}>{typeLabels[(opp as any).type]?.label}</Badge>
+                              <Badge variant="outline">{(opp as any).sector}</Badge>
                             </div>
-                            <p className="text-body-sm text-muted-foreground truncate mt-1">{opp.companyName} • {opp.companyCountry}</p>
+                            <p className="text-body-sm text-muted-foreground truncate mt-1">{(opp as any).companyName} • {(opp as any).companyCountry}</p>
                           </div>
                           <div className="text-right">
                             <div className="flex items-center justify-end gap-2">
-                              <Badge variant={opp.matchScore >= 80 ? 'success' : opp.matchScore >= 60 ? 'default' : 'warning'}>
-                                Match {opp.matchScore}%
+                              <Badge variant={((opp as any).matchScore >= 80 ? 'success' : (opp as any).matchScore >= 60 ? 'default' : 'warning')}>
+                                Match {(opp as any).matchScore}%
                               </Badge>
                               <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                             </div>
-                            <p className="text-body-xs text-muted-foreground mt-1">{formatRelativeTime(opp.createdAt)}</p>
+                            <p className="text-body-xs text-muted-foreground mt-1">{formatRelativeTime((opp as any).createdAt)}</p>
                           </div>
                         </div>
                       </Link>
@@ -297,10 +346,10 @@ export function Dashboard() {
               ) : (
                 <ScrollArea className="max-h-[500px]">
                   <div className="space-y-3">
-                    {deals.map((deal) => {
-                      const statusInfo = statusLabels[deal.status] || { label: deal.status, color: 'muted' };
-                      const isBuyer = deal.buyer_id === company?.id;
-                      const counterparty = isBuyer ? deal.seller?.name : deal.buyer?.name;
+                    {deals.map((deal: any) => {
+                      const statusInfo = statusLabels[(deal as any).status] || { label: (deal as any).status, color: 'muted' };
+                      const isBuyer = (deal as any).buyer_id === company?.id;
+                      const counterparty = isBuyer ? (deal as any).seller?.name : (deal as any).buyer?.name;
                       return (
                         <Link key={deal.id} to={`/conversations/${deal.id}`} className="block">
                           <div className="flex items-center gap-4 p-4 border rounded-lg hover:bg-accent/50 transition-colors group">
@@ -313,12 +362,12 @@ export function Dashboard() {
                                 <Badge variant={statusInfo.color as any}>{statusInfo.label}</Badge>
                               </div>
                               <p className="text-body-sm text-muted-foreground truncate mt-1">
-                                {counterparty || 'Contraparte'} • {formatCurrency(deal.value, deal.currency)}
+                                {counterparty || 'Contraparte'} • {formatCurrency((deal as any).value, (deal as any).currency)}
                               </p>
                             </div>
                             <div className="text-right">
                               <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                              <p className="text-body-xs text-muted-foreground mt-1">Última: {formatRelativeTime(deal.lastActivity)}</p>
+                              <p className="text-body-xs text-muted-foreground mt-1">Última: {formatRelativeTime((deal as any).lastActivity)}</p>
                             </div>
                           </div>
                         </Link>
@@ -332,72 +381,58 @@ export function Dashboard() {
         </TabsContent>
 
         <TabsContent value="activity">
-          <Card>
-            <CardHeader>
-              <CardTitle>Atividade Recente</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="max-h-[500px]">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 p-3 border rounded-lg">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <MessageSquare className="h-5 w-5 text-primary" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium">Nova mensagem no Deal #AFR-2024-012</p>
-                      <p className="text-body-sm text-muted-foreground">Comprador confirmou pagamento de $45.000</p>
-                    </div>
-                    <span className="text-body-xs text-muted-foreground">Há 15 min</span>
+          <ActivityFeed
+            activities={demoActivities}
+            title="Atividade Recente"
+            subtitle="Todas as atividades da sua conta e negócios"
+            maxItems={10}
+          />
+        </TabsContent>
+
+        <TabsContent value="map">
+          <div className="space-y-6">
+            <div className="grid lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <MapWidget
+                  title="Mapa de Oportunidades Africanas"
+                  subtitle="Visualize oportunidades e corredores logísticos"
+                  regions={africanCountries}
+                  onRegionClick={(region) => console.log('Region:', region)}
+                  height="h-[500px]"
+                />
+              </div>
+              <div>
+                <ChartCard title="Corredores Principais" subtitle="Volume e status dos corredores logísticos" height="h-[240px]">
+                  <div className="space-y-3">
+                    {demoCorridors.slice(0, 5).map((corridor, i) => (
+                      <div key={i} className="flex items-center justify-between p-3 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                            <MapPin className="h-5 w-5 text-primary" />
+                          </div>
+                          <div>
+                            <p className="font-medium text-sm">{corridor.from}</p>
+                            <p className="text-body-xs text-muted-foreground">{corridor.to}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-medium">{Math.round(corridor.volume/1000)}k ton</p>
+                          <p className="text-body-xs text-muted-foreground">{corridor.time}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="flex items-center gap-3 p-3 border rounded-lg">
-                    <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center">
-                      <Check className="h-5 w-5 text-success" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium">Pagamento confirmado</p>
-                      <p className="text-body-sm text-muted-foreground">$28.500 recebidos — Milho para Malawi</p>
-                    </div>
-                    <span className="text-body-xs text-muted-foreground">Há 2 horas</span>
-                  </div>
-                  <div className="flex items-center gap-3 p-3 border rounded-lg">
-                    <div className="w-10 h-10 rounded-full bg-warning/10 flex items-center justify-center">
-                      <TrendingUp className="h-5 w-5 text-warning" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium">Novo match 92%</p>
-                      <p className="text-body-sm text-muted-foreground">Exportador de caju no Gana procura parceiro logístico</p>
-                    </div>
-                    <span className="text-body-xs text-muted-foreground">Há 4 horas</span>
-                  </div>
-                  <div className="flex items-center gap-3 p-3 border rounded-lg">
-                    <div className="w-10 h-10 rounded-full bg-info/10 flex items-center justify-center">
-                      <Building2 className="h-5 w-5 text-info" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium">Nova empresa verificada</p>
-                      <p className="text-body-sm text-muted-foreground">AgroTech Quénia — Verificação Nível 3</p>
-                    </div>
-                    <span className="text-body-xs text-muted-foreground">Há 6 horas</span>
-                  </div>
-                  <div className="flex items-center gap-3 p-3 border rounded-lg">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Globe className="h-5 w-5 text-primary" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium">Alerta Intelligence</p>
-                      <p className="text-body-sm text-muted-foreground">Novo requisito fitossanitário na Zâmbia afeta exportação de soja</p>
-                    </div>
-                    <span className="text-body-xs text-muted-foreground">Ontem</span>
-                  </div>
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
+                </ChartCard>
+                <RegionalStatsWidget
+                  title="Top 5 Países"
+                  stats={africanCountries.slice(0, 5).map(c => ({ code: c.code, name: c.name, value: c.value, change: 0, unit: 'ton', color: '#10b981' }))}
+                  className=""
+                />
+              </div>
+            </div>
+          </div>
         </TabsContent>
       </Tabs>
     </div>
   );
 }
-
-// Need to import Target
-import { Target } from 'lucide-react';

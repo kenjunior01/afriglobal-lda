@@ -10,9 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@afriglobal/ui/components/ui/Textarea';
 import { FileUpload } from '@afriglobal/ui/components/ui/FileUpload';
 import { Checkbox } from '@afriglobal/ui/components/ui/Checkbox';
-import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { cn } from '@afriglobal/ui/lib/utils';
-import { MapPin, Loader2 } from 'lucide-react';
+import { MapPin, Loader2, User, Building2, DollarSign, Shield, Package, Check, ArrowLeft, ArrowRight } from 'lucide-react';
 import { googleMaps } from '@/lib/integrations/googleMaps';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/hooks/useAuthStore';
@@ -138,8 +137,6 @@ const sizes = [
   { value: 'medium', label: 'Média (50-249 colaboradores)' },
   { value: 'large', label: 'Grande (250+ colaboradores)' },
 ];
-
-const certifications = ['HACCP', 'ISO 9001', 'ISO 14001', 'ISO 22000', 'GlobalGAP', 'Orgânico', 'Fair Trade', 'Rainforest Alliance', 'UTZ', 'BRC', 'IFS', 'FSSC 22000', 'Halal', 'Kosher'];
 
 const steps = [
   { id: 0, title: 'Conta', desc: 'Tipo de conta e credenciais', icon: User },
@@ -275,7 +272,6 @@ export function Onboarding() {
   const { setProfile, setCompany, user } = useAuthStore();
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [accountType, setAccountType] = useState<'company' | 'investor' | 'service_provider' | 'freelancer'>('company');
 
   const accountForm = useForm<z.infer<typeof accountSchema>>({
     resolver: zodResolver(accountSchema),
@@ -334,7 +330,6 @@ export function Onboarding() {
     try {
       const accountData = accountForm.getValues();
       const companyData = companyForm.getValues();
-      const commercialData = commercialForm.getValues();
 
       // Sign up user
       const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -433,7 +428,7 @@ export function Onboarding() {
                       <button
                         key={type.value}
                         type="button"
-                        onClick={() => { accountForm.setValue('accountType', type.value); setAccountType(type.value); }}
+                        onClick={() => { accountForm.setValue('accountType', type.value); }}
                         className={cn(
                           'p-4 border-2 rounded-xl text-left transition-all',
                           watchAccountType === type.value

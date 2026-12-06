@@ -25,6 +25,7 @@ const ListingDetail = lazy(() => import('./pages/marketplace/ListingDetail').the
 const Conversations = lazy(() => import('./pages/conversations/Conversations').then(m => ({ default: m.Conversations })));
 const Chat = lazy(() => import('./pages/conversations/Chat').then(m => ({ default: m.Chat })));
 const Intelligence = lazy(() => import('./pages/Intelligence').then(m => ({ default: m.Intelligence })));
+const MapPage = lazy(() => import('./pages/Map').then(m => ({ default: m.MapPage })));
 const Profile = lazy(() => import('./pages/Profile').then(m => ({ default: m.Profile })));
 const CompanyProfile = lazy(() => import('./pages/CompanyProfile').then(m => ({ default: m.CompanyProfile })));
 const Settings = lazy(() => import('./pages/Settings').then(m => ({ default: m.Settings })));
@@ -89,6 +90,7 @@ export function App() {
             <Route path="/conversations" element={<Conversations />} />
             <Route path="/conversations/:dealId" element={<Chat />} />
             <Route path="/intelligence" element={<Intelligence />} />
+            <Route path="/map" element={<MapPage />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/company/:slug" element={<CompanyProfile />} />
             <Route path="/settings" element={<Settings />} />

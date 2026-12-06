@@ -103,7 +103,7 @@ class GoogleMapsService {
       ...options,
     };
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       this.autocompleteService!.getPlacePredictions(
         { input, ...defaultOptions },
         (predictions: any[] | null, status: string) => {

@@ -116,6 +116,58 @@ const typeLabels: Record<string, { label: string; icon: React.ReactNode; color: 
   service: { label: 'Serviço', icon: <Globe className="h-4 w-4" />, color: 'info' },
 };
 
+function MultiSelect({ label, value, onChange, options, placeholder, error }: {
+  label: string;
+  value: string[];
+  onChange: (v: string[]) => void;
+  options: { value: string; label: string }[];
+  placeholder: string;
+  error?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          className={cn(
+            'w-full px-3 py-2 border rounded-lg text-left transition-colors',
+            open ? 'border-primary' : 'border-border hover:border-primary/50',
+            error && 'border-destructive'
+          )}
+        >
+          <span className={value.length === 0 ? 'text-muted-foreground' : 'text-foreground'}>
+            {value.length === 0 ? placeholder : value.map(v => options.find(o => o.value === v)?.label || v).join(', ')}
+          </span>
+        </button>
+        {open && (
+          <div className="absolute z-10 w-full mt-1 max-h-60 overflow-auto bg-popover border rounded-lg shadow-lg">
+            {options.map((opt) => (
+              <label key={opt.value} className="flex items-center gap-2 px-3 py-2 hover:bg-accent cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={value.includes(opt.value)}
+                  onChange={(e) => {
+                    const newVal = e.target.checked
+                      ? [...value, opt.value]
+                      : value.filter(v => v !== opt.value);
+                    onChange(newVal);
+                  }}
+                  className="h-4 w-4 rounded border-border"
+                />
+                <span className="text-body-sm">{opt.label}</span>
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+      {error && <p className="text-body-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
+
 export function CreateListing() {
   const { company } = useAuthStore();
   const [activeStep, setActiveStep] = useState(0);
@@ -246,9 +298,9 @@ export function CreateListing() {
                 <Input
                   id="title"
                   placeholder="Ex: Procuro comprador de milho 500 ton/mês Malawi"
-                  error={errors.title?.message}
                   {...register('title')}
                 />
+                {errors.title && <p className="text-body-xs text-destructive">{errors.title.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="description">Descrição detalhada *</Label>
@@ -256,23 +308,23 @@ export function CreateListing() {
                   id="description"
                   placeholder="Descreva o produto/serviço, especificações técnicas, condições de entrega, certificações necessárias, prazos..."
                   rows={6}
-                  error={errors.description?.message}
                   {...register('description')}
                 />
+                {errors.description && <p className="text-body-xs text-destructive">{errors.description.message}</p>}
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="sector">Setor principal *</Label>
                   <Select
-                    value={watch('sector')}
+                    value={watch('sector') || ''}
                     onValueChange={(v) => setValue('sector', v)}
-                    error={errors.sector?.message}
                   >
                     <SelectTrigger><SelectValue placeholder="Selecionar setor" /></SelectTrigger>
                     <SelectContent>
                       {sectors.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  {errors.sector && <p className="text-body-xs text-destructive">{errors.sector.message}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="subSector">Sub-setor</Label>
@@ -293,20 +345,14 @@ export function CreateListing() {
               <CardTitle>Mercados-Alvo e Volume</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label>Países-alvo *</Label>
-                <Select
-                  multiple
-                  value={watch('targetCountries')}
-                  onValueChange={(v) => setValue('targetCountries', v)}
-                  error={errors.targetCountries?.message}
-                >
-                  <SelectTrigger><SelectValue placeholder="Selecionar países..." /></SelectTrigger>
-                  <SelectContent>
-                    {countries.map((c) => <SelectItem key={c.code} value={c.code}>{c.name} ({c.code})</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
+              <MultiSelect
+                label="Países-alvo *"
+                value={watch('targetCountries') || []}
+                onChange={(v) => setValue('targetCountries', v)}
+                options={countries.map(c => ({ value: c.code, label: `${c.name} (${c.code})` }))}
+                placeholder="Selecionar países..."
+                error={errors.targetCountries?.message}
+              />
               <div className="grid md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="volumeMin">Volume mínimo</Label>
@@ -319,30 +365,24 @@ export function CreateListing() {
                 <div className="space-y-2">
                   <Label htmlFor="volumeUnit">Unidade *</Label>
                   <Select
-                    value={watch('volumeUnit')}
+                    value={watch('volumeUnit') || ''}
                     onValueChange={(v) => setValue('volumeUnit', v)}
-                    error={errors.volumeUnit?.message}
                   >
                     <SelectTrigger><SelectValue placeholder="Unidade" /></SelectTrigger>
                     <SelectContent>
                       {volumeUnits.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  {errors.volumeUnit && <p className="text-body-xs text-destructive">{errors.volumeUnit.message}</p>}
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label>Certificações exigidas</Label>
-                <Select
-                  multiple
-                  value={watch('certificationsRequired')}
-                  onValueChange={(v) => setValue('certificationsRequired', v)}
-                >
-                  <SelectTrigger><SelectValue placeholder="Selecionar certificações..." /></SelectTrigger>
-                  <SelectContent>
-                    {certifications.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
+              <MultiSelect
+                label="Certificações exigidas"
+                value={watch('certificationsRequired') || []}
+                onChange={(v) => setValue('certificationsRequired', v)}
+                options={certifications.map(c => ({ value: c, label: c }))}
+                placeholder="Selecionar certificações..."
+              />
               <div className="flex gap-3">
                 <Button type="button" variant="outline" onClick={() => setActiveStep(1)}>Voltar</Button>
                 <Button type="button" onClick={() => setActiveStep(3)} className="flex-1">Próximo: Comercial</Button>
@@ -370,22 +410,21 @@ export function CreateListing() {
                 <div className="space-y-2">
                   <Label htmlFor="currency">Moeda *</Label>
                   <Select
-                    value={watch('currency')}
+                    value={watch('currency') || ''}
                     onValueChange={(v) => setValue('currency', v)}
-                    error={errors.currency?.message}
                   >
                     <SelectTrigger><SelectValue placeholder="Moeda" /></SelectTrigger>
                     <SelectContent>
                       {currencies.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  {errors.currency && <p className="text-body-xs text-destructive">{errors.currency.message}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="urgency">Urgência *</Label>
                   <Select
-                    value={watch('urgency')}
-                    onValueChange={(v) => setValue('urgency', v)}
-                    error={errors.urgency?.message}
+                    value={watch('urgency') as 'low' | 'medium' | 'high' || ''}
+                    onValueChange={(v) => setValue('urgency', v as 'low' | 'medium' | 'high')}
                   >
                     <SelectTrigger><SelectValue placeholder="Urgência" /></SelectTrigger>
                     <SelectContent>
@@ -394,12 +433,13 @@ export function CreateListing() {
                       <SelectItem value="high">Alta</SelectItem>
                     </SelectContent>
                   </Select>
+                  {errors.urgency && <p className="text-body-xs text-destructive">{errors.urgency.message}</p>}
                 </div>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="incoterms">Incoterms</Label>
-                  <Select value={watch('incoterms')} onValueChange={(v) => setValue('incoterms', v)}>
+                  <Select value={watch('incoterms') || ''} onValueChange={(v) => setValue('incoterms', v)}>
                     <SelectTrigger><SelectValue placeholder="Selecionar..." /></SelectTrigger>
                     <SelectContent>
                       {['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP'].map((i) => <SelectItem key={i} value={i}>{i}</SelectItem>)}
@@ -408,7 +448,7 @@ export function CreateListing() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="paymentTerms">Termos de pagamento</Label>
-                  <Select value={watch('paymentTerms')} onValueChange={(v) => setValue('paymentTerms', v)}>
+                  <Select value={watch('paymentTerms') || ''} onValueChange={(v) => setValue('paymentTerms', v)}>
                     <SelectTrigger><SelectValue placeholder="Selecionar..." /></SelectTrigger>
                     <SelectContent>
                       {['À vista', '30 dias', '60 dias', '90 dias', 'Carta de Crédito (LC)', 'Documentos contra pagamento (DP)', 'Documentos contra aceite (DA)', 'Factoring', 'Supply Chain Finance'].map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
