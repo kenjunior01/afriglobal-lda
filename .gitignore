@@ -7,6 +7,12 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Lock files
+bun.lockb
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
 node_modules
 dist
 dist-ssr
