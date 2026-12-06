@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,7 +12,8 @@ import { FileUpload } from '@afriglobal/ui/components/ui/FileUpload';
 import { Checkbox } from '@afriglobal/ui/components/ui/Checkbox';
 import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { cn } from '@afriglobal/ui/lib/utils';
-import { User, Building2, Globe, Shield, Package, DollarSign, Check, ChevronRight, Loader2, ArrowLeft, ArrowRight } from 'lucide-react';
+import { MapPin, Loader2 } from 'lucide-react';
+import { googleMaps } from '@/lib/integrations/googleMaps';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { toast } from 'sonner';
@@ -147,6 +148,127 @@ const steps = [
   { id: 3, title: 'Comercial', desc: 'Perfil de negócio', icon: Package },
   { id: 4, title: 'Conclusão', desc: 'Revisão e ativação', icon: Check },
 ];
+
+// Address Autocomplete Component using Google Maps Places API
+function AddressAutocomplete({
+  value,
+  onChange,
+  onPlaceSelect,
+  placeholder,
+  disabled,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onPlaceSelect?: (place: any) => void;
+  placeholder?: string;
+  disabled?: boolean;
+}) {
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const suggestionsRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<NodeJS.Timeout>();
+
+  useEffect(() => {
+    if (!window.google?.maps?.places) {
+      // Google Maps not loaded yet
+      return;
+    }
+  }, []);
+
+  const handleInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target.value;
+    onChange(input);
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    if (input.length < 3) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    debounceRef.current = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const predictions = await googleMaps.getPlacePredictions(input, {
+          componentRestrictions: { country: 'af' },
+          types: ['geocode', 'establishment'],
+        });
+        setSuggestions(predictions);
+        setShowSuggestions(predictions.length > 0);
+      } catch (error) {
+        console.error('Erro ao buscar endereços:', error);
+        setSuggestions([]);
+      } finally {
+        setLoading(false);
+      }
+    }, 300);
+  };
+
+  const handleSelect = async (place: any) => {
+    setShowSuggestions(false);
+    onChange(place.formatted_address);
+    if (onPlaceSelect) {
+      try {
+        const details = await googleMaps.getPlaceDetails(place.place_id);
+        if (details) onPlaceSelect(details);
+      } catch (error) {
+        console.error('Erro ao obter detalhes do lugar:', error);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (inputRef.current && !inputRef.current.contains(e.target as Node) &&
+          suggestionsRef.current && !suggestionsRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative">
+      <div className="relative">
+        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+        <Input
+          ref={inputRef}
+          id="address"
+          value={value}
+          onChange={handleInputChange}
+          onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+          placeholder={placeholder}
+          disabled={disabled}
+          className="pl-10 pr-10"
+        />
+        {loading && (
+          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+        )}
+      </div>
+      {showSuggestions && suggestions.length > 0 && (
+        <div
+          ref={suggestionsRef}
+          className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border bg-popover text-popover-foreground shadow-lg"
+        >
+          {suggestions.map((prediction, index) => (
+            <button
+              key={index}
+              onClick={() => handleSelect(prediction)}
+              className="w-full px-3 py-2 text-left hover:bg-accent transition-colors"
+            >
+              <p className="font-medium">{prediction.name}</p>
+              <p className="text-body-xs text-muted-foreground truncate">{prediction.formatted_address}</p>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Onboarding() {
   const navigate = useNavigate();
@@ -490,7 +612,22 @@ export function Onboarding() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="address">Endereço</Label>
-                    <Input id="address" placeholder="Av. 25 de Setembro, 123" {...companyForm.register('address')} />
+                    <AddressAutocomplete
+                      value={companyForm.watch('address')}
+                      onChange={(value) => companyForm.setValue('address', value)}
+                      onPlaceSelect={(place) => {
+                        if (place.address_components) {
+                          const components = googleMaps.formatAddressComponents(place.address_components);
+                          if (components.city) companyForm.setValue('city', components.city);
+                          if (components.country) {
+                            const country = countries.find(c => c.name === components.country || c.code === components.country);
+                            if (country) companyForm.setValue('country', country.code);
+                          }
+                        }
+                      }}
+                      placeholder="Comece a digitar o endereço..."
+                      disabled={companyForm.formState.isSubmitting}
+                    />
                   </div>
                 </div>
                 <div className="grid md:grid-cols-2 gap-4">
