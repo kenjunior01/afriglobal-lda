@@ -7,7 +7,7 @@ import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Label } from '@afriglobal/ui/components/ui/Label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@afriglobal/ui/components/ui/Card';
-import { Loader2, Mail, ArrowLeft } from 'lucide-react';
+import { Loader2, Mail } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 

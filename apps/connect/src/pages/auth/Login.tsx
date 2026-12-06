@@ -9,8 +9,7 @@ import { Label } from '@afriglobal/ui/components/ui/Label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@afriglobal/ui/components/ui/Card';
 import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { Checkbox } from '@afriglobal/ui/components/ui/Checkbox';
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from '@afriglobal/ui/components/ui/AlertDialog';
-import { Eye, EyeOff, Loader2, Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Mail, Lock, AlertCircle } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/hooks/useAuthStore';

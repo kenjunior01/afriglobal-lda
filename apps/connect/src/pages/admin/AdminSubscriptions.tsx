@@ -3,7 +3,7 @@ import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@afriglobal/ui/components/ui/Table';
-import { Search, Plus, Edit, Trash, Filter, CreditCard, DollarSign } from 'lucide-react';
+import { Search, DollarSign } from 'lucide-react';
 
 
 export function AdminSubscriptions() {
@@ -87,7 +87,7 @@ export function AdminSubscriptions() {
                 return (
                   <TableRow key={sub.id}>
                     <TableCell className="font-medium">{sub.company}</TableCell>
-                    <TableCell><Badge variant={sub.plan === 'Enterprise' ? 'primary' : 'success'}>{sub.plan}</Badge></TableCell>
+                    <TableCell><Badge variant={sub.plan === 'Enterprise' ? 'default' : 'success'}>{sub.plan}</Badge></TableCell>
                     <TableCell>{sub.cycle}</TableCell>
                     <TableCell>{sub.nextPayment}</TableCell>
                     <TableCell>{sub.method}</TableCell>

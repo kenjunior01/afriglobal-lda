@@ -10,10 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@afri
 import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { Checkbox } from '@afriglobal/ui/components/ui/Checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
-import { Loader2, Mail, Lock, User, Building2, Shield, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Loader2, Mail, Lock, User, Building2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
-import { useAuthStore } from '@/hooks/useAuthStore';
 import { toast } from 'sonner';
 
 const registerSchema = z.object({
@@ -101,7 +100,6 @@ const sectors = [
 
 export function Register() {
   const navigate = useNavigate();
-  const { setUser, setSession } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -249,7 +247,6 @@ export function Register() {
                   <Select
                     value={watch('country')}
                     onValueChange={(v) => register('country').onChange({ target: { value: v } })}
-                    error={errors.country?.message}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecionar país" />
@@ -266,7 +263,6 @@ export function Register() {
                   <Select
                     value={watch('sector')}
                     onValueChange={(v) => register('sector').onChange({ target: { value: v } })}
-                    error={errors.sector?.message}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecionar setor" />
@@ -339,7 +335,7 @@ export function Register() {
               <div className="flex items-start gap-2">
                 <Checkbox
                   {...register('terms')}
-                  error={errors.terms?.message}
+                  
                   id="terms"
                 />
                 <Label htmlFor="terms" className="text-body-sm text-muted-foreground mt-1">

@@ -1,18 +1,16 @@
-import { useState } from 'react';
+
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/components/ui/Card';
 import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/ui/Avatar';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
-import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
-import { Separator } from '@afriglobal/ui/components/ui/Separator';
-import { cn, formatRelativeTime, formatNumber } from '@afriglobal/ui/lib/utils';
-import { Building2, Globe, Package, DollarSign, Shield, Check, Star, MapPin, Phone, Mail, Globe as GlobeIcon, Users, TrendingUp, Award, Clock, ExternalLink, MessageSquare, ChevronRight, Share2, Download, Flag, MapPin as MapPinIcon, Plus } from 'lucide-react';
+
+
+import { formatRelativeTime, formatNumber } from '@afriglobal/ui/lib/utils';
+import { Building2, Globe, Package, DollarSign, MapPin, Phone, Mail, Globe as GlobeIcon, Users, Star, Clock, MessageSquare, Plus } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
-import { useAuthStore } from '@/hooks/useAuthStore';
-import { toast } from 'sonner';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Label } from '@afriglobal/ui/components/ui/Label';
 
@@ -79,19 +77,7 @@ const sizeLabels: Record<string, string> = {
 
 const countriesData: Record<string, string> = Object.fromEntries(countries.map(c => [c.code, c.name]));
 
-const typeLabels: Record<string, { label: string; color: string }> = {
-  buy: { label: 'Procuro', color: 'destructive' },
-  sell: { label: 'Ofereço', color: 'success' },
-  partnership: { label: 'Parceria', color: 'primary' },
-  investment: { label: 'Investimento', color: 'warning' },
-  service: { label: 'Serviço', color: 'info' },
-};
 
-const urgencyLabels: Record<string, { label: string; color: string }> = {
-  low: { label: 'Baixa', color: 'muted' },
-  medium: { label: 'Média', color: 'warning' },
-  high: { label: 'Alta', color: 'destructive' },
-};
 
 export function CompanyProfile() {
   const { slug } = useParams<{ slug: string }>();
@@ -135,8 +121,7 @@ export function CompanyProfile() {
     );
   }
 
-  const countryName = countriesData[company.country_code] || company.country_code;
-
+  
   return (
     <div className="space-y-6">
       {/* Header */}

@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { FileUpload } from '@afriglobal/ui/components/ui/FileUpload';
-import { cn } from '@afriglobal/ui/lib/utils';
+import { cn, formatRelativeTime } from '@afriglobal/ui/lib/utils';
 import { Shield, Save, AlertTriangle, CheckCircle, XCircle, Plus } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/hooks/useAuthStore';
@@ -295,8 +295,8 @@ export function AdminSettings() {
                   <div className="space-y-2">
                     <Label htmlFor="size">Tamanho *</Label>
                     <Select
-                      value={watch('size')}
-                      onValueChange={(v) => setValue('size', v)}
+                      value={watch('size') as "micro" | "small" | "medium" | "large"}
+                      onValueChange={(v) => setValue('size', v as "micro" | "small" | "medium" | "large")}
                       >
                       <SelectTrigger><SelectValue placeholder="Selecionar tamanho" /></SelectTrigger>
                       <SelectContent>
@@ -372,9 +372,8 @@ export function AdminSettings() {
                   <div className="space-y-2">
                     <Label>Certificações</Label>
                     <Select
-                      multiple
-                      value={watch('certifications')}
-                      onValueChange={(v) => setValue('certifications', v)}
+                      value={((watch('certifications') ?? []) as string[]).join(', ')}
+                      onValueChange={(v) => setValue('certifications', v.split(', ').filter(Boolean))}
                     >
                       <SelectTrigger><SelectValue placeholder="Selecionar certificações..." /></SelectTrigger>
                       <SelectContent>
@@ -385,9 +384,8 @@ export function AdminSettings() {
                   <div className="space-y-2">
                     <Label>Mercados-alvo (países)</Label>
                     <Select
-                      multiple
-                      value={watch('markets')}
-                      onValueChange={(v) => setValue('markets', v)}
+                      value={((watch('markets') ?? []) as string[]).join(', ')}
+                      onValueChange={(v) => setValue('markets', v.split(', ').filter(Boolean))}
                     >
                       <SelectTrigger><SelectValue placeholder="Selecionar países..." /></SelectTrigger>
                       <SelectContent>
@@ -400,9 +398,8 @@ export function AdminSettings() {
                   <div className="space-y-2">
                     <Label>Necessidades de negócio</Label>
                     <Select
-                      multiple
-                      value={watch('needs')}
-                      onValueChange={(v) => setValue('needs', v)}
+                      value={((watch('needs') ?? []) as string[]).join(', ')}
+                      onValueChange={(v) => setValue('needs', v.split(', ').filter(Boolean))}
                     >
                       <SelectTrigger><SelectValue placeholder="Selecionar necessidades..." /></SelectTrigger>
                       <SelectContent>
@@ -447,7 +444,7 @@ export function AdminSettings() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Badge variant={member.role === 'Admin' ? 'primary' : member.role === 'Sales' ? 'success' : 'info'}>{member.role}</Badge>
+                      <Badge variant={member.role === 'Admin' ? 'default' : member.role === 'Sales' ? 'success' : 'info'}>{member.role}</Badge>
                       <Badge variant={member.status === 'Ativo' ? 'success' : 'warning'}>{member.status}</Badge>
                       <Button variant="ghost" size="icon"><AlertTriangle className="h-4 w-4" /></Button>
                     </div>

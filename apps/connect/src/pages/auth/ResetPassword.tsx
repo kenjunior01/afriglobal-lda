@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -7,7 +7,7 @@ import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Label } from '@afriglobal/ui/components/ui/Label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@afriglobal/ui/components/ui/Card';
-import { Loader2, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { Loader2, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 
@@ -20,7 +20,6 @@ const resetSchema = z.object({
 });
 
 export function ResetPassword() {
-  const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +27,6 @@ export function ResetPassword() {
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors },
   } = useForm<z.infer<typeof resetSchema>>({
     resolver: zodResolver(resetSchema),

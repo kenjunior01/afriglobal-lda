@@ -3,7 +3,7 @@ import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@afriglobal/ui/components/ui/Table';
-import { Search, Plus, Edit, Trash, Filter } from 'lucide-react';
+import { Search, Plus, Edit, Trash } from 'lucide-react';
 
 
 export function AdminUsers() {
@@ -51,7 +51,7 @@ export function AdminUsers() {
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>
-                  <TableCell><Badge variant={user.role === 'Admin' ? 'destructive' : user.role === 'Company Admin' ? 'primary' : 'secondary'}>{user.role}</Badge></TableCell>
+                  <TableCell><Badge variant={user.role === 'Admin' ? 'destructive' : user.role === 'Company Admin' ? 'default' : 'secondary'}>{user.role}</Badge></TableCell>
                   <TableCell>{user.company}</TableCell>
                   <TableCell><Badge variant={user.status === 'Ativo' ? 'success' : 'warning'}>{user.status}</Badge></TableCell>
                   <TableCell>

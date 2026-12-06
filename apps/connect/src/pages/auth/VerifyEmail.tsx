@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@afriglobal/ui/components/ui/Card';
-import { Loader2, Mail, CheckCircle, AlertCircle, Clock } from 'lucide-react';
+import { Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { toast } from 'sonner';
+
 
 export function VerifyEmail() {
   const [searchParams] = useSearchParams();
@@ -24,10 +24,10 @@ export function VerifyEmail() {
 
       try {
         if (type === 'email_change') {
-          const { error } = await supabase.auth.verifyOtp({ token, type: 'email_change' });
+          const { error } = await supabase.auth.verifyOtp({ token, type: 'email_change', email: '' });
           if (error) throw error;
         } else {
-          const { error } = await supabase.auth.verifyOtp({ token, type: 'signup' });
+          const { error } = await supabase.auth.verifyOtp({ token, type: 'signup', email: '' });
           if (error) throw error;
         }
 

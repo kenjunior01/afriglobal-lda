@@ -5,9 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/compone
 import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/ui/Avatar';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
-import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { cn, formatRelativeTime } from '@afriglobal/ui/lib/utils';
-import { Search, MessageSquare, Send, Paperclip, X, Check, Clock, AlertCircle, ChevronLeft, Plus, DollarSign, Shield, FileText, Download, Mic, MicOff, Volume2, VolumeX } from 'lucide-react';
+import { MessageSquare, Send, X, Check, ChevronLeft, Plus, FileText, Download, Phone } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/hooks/useAuthStore';
@@ -40,41 +39,15 @@ interface MessageAttachment {
   id: string;
   messageId: string;
   fileUrl: string;
+  url: string;
   fileName: string;
   fileType: string;
   fileSize: number;
   createdAt: string;
 }
 
-const typeLabels: Record<string, { label: string; color: string }> = {
-  buy: { label: 'Procuro', color: 'destructive' },
-  sell: { label: 'Ofereço', color: 'success' },
-  partnership: { label: 'Parceria', color: 'primary' },
-  investment: { label: 'Investimento', color: 'warning' },
-  service: { label: 'Serviço', color: 'info' },
-};
 
-const urgencyLabels: Record<string, { label: string; color: string }> = {
-  low: { label: 'Baixa', color: 'muted' },
-  medium: { label: 'Média', color: 'warning' },
-  high: { label: 'Alta', color: 'destructive' },
-};
 
-const countriesData: Record<string, string> = {
-  MZ: 'Moçambique', AO: 'Angola', ZA: 'África do Sul', KE: 'Quénia',
-  GH: 'Gana', NG: 'Nigéria', RW: 'Ruanda', TZ: 'Tanzânia',
-  UG: 'Uganda', ZW: 'Zimbabué', ZM: 'Zâmbia', MW: 'Malawi',
-  BW: 'Botswana', NA: 'Namíbia', SZ: 'Eswatini', LS: 'Lesoto',
-  MU: 'Maurícia', SC: 'Seicheles', KM: 'Comores', CV: 'Cabo Verde',
-  ST: 'São Tomé e Príncipe', GW: 'Guiné-Bissau', GN: 'Guiné',
-  SL: 'Serra Leoa', LR: 'Libéria', CI: 'Costa do Marfim',
-  BF: 'Burkina Faso', ML: 'Mali', NE: 'Níger', TD: 'Chade',
-  CF: 'Rep. Centro-Africana', CG: 'Congo', CD: 'RD Congo',
-  GA: 'Gabão', GQ: 'Guiné Equatorial', DJ: 'Djibuti',
-  ER: 'Eritreia', ET: 'Etiópia', SO: 'Somália', SD: 'Sudão',
-  SS: 'Sudão do Sul', EG: 'Egito', LY: 'Líbia', TN: 'Tunísia',
-  DZ: 'Argélia', MA: 'Marrocos', MR: 'Mauritânia',
-};
 
 export function Chat() {
   const { dealId } = useParams<{ dealId: string }>();
@@ -86,8 +59,7 @@ export function Chat() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [attachments, setAttachments] = useState<File[]>([]);
-  const [showContact, setShowContact] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { data: conversation, isLoading: convLoading } = useQuery({
     queryKey: ['conversation', dealId],
@@ -131,7 +103,7 @@ export function Chat() {
       })
       .subscribe();
 
-    return () => supabase.removeChannel(channel);
+    return () => { supabase.removeChannel(channel); };
   }, [dealId]);
 
   useEffect(() => {
@@ -148,8 +120,7 @@ export function Chat() {
       if (attachments.length > 0) {
         // Upload attachments
         const uploads = attachments.map(async (file) => {
-          const fileExt = file.name.split('.').pop();
-          const fileName = `${Date.now()}-${file.name}`;
+                    const fileName = `${Date.now()}-${file.name}`;
           const { error: uploadError } = await supabase.storage
             .from('chat-attachments')
             .upload(`${dealId}/${fileName}`, file);
@@ -252,8 +223,7 @@ export function Chat() {
   }
 
   const otherParticipant = conversation.participants.find(p => p.userId !== profile?.id);
-  const isBuyer = conversation.participants.find(p => p.userId === profile?.id)?.role === 'buyer';
-
+  
   return (
     <div className="flex h-[calc(100vh-200px)] min-h-[500px]">
       {/* Sidebar */}
@@ -276,9 +246,9 @@ export function Chat() {
                   <AvatarImage src={otherParticipant?.avatar} alt={otherParticipant?.name} />
                   <AvatarFallback name={otherParticipant?.name || 'U'} />
                 </Avatar>
-                {otherParticipant?.verification_level && (
+                {otherParticipant?.verificationLevel && (
                   <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Badge variant={`verification${otherParticipant?.verification_level}` as any} className="text-xs">
+                    <Badge variant={`verification${otherParticipant?.verificationLevel}` as any} className="text-xs">
                       N{otherParticipant?.verification_level}
                     </Badge>
                   </div>
@@ -334,10 +304,10 @@ export function Chat() {
                           {msg.attachments.map((att, idx) => (
                             <div key={idx} className="flex items-center gap-2 p-2 bg-background rounded-lg border">
                               <FileText className="h-5 w-5 text-muted-foreground" />
-                              <a href={att.url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex-1 truncate">
+                              <a href={att.fileUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex-1 truncate">
                                 {msg.content || `Arquivo ${idx + 1}`}
                               </a>
-                              <Button variant="ghost" size="icon" onClick={() => window.open(att.url, '_blank')}>
+                              <Button variant="ghost" size="icon" onClick={() => window.open(att.fileUrl, '_blank')}>
                                 <Download className="h-4 w-4" />
                               </Button>
                             </div>
