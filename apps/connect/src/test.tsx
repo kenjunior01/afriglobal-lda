@@ -1,6 +1,5 @@
-import React from 'react';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
-import { Card, CardContent } from '@/components/ui/Card';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
+import { Card, CardContent } from '@afriglobal/ui/components/ui/Card';
 
 export function Test() {
   return (

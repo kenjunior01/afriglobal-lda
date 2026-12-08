@@ -1,8 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Upload, X, File, Image, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Upload, X, File, Image } from 'lucide-react';
+import { cn } from '../../lib/utils';
 
 export interface FileUploadProps {
   accept?: string;
@@ -32,7 +32,6 @@ export function FileUpload({
   error,
 }: FileUploadProps) {
   const [dragging, setDragging] = React.useState(false);
-  const [uploading, setUploading] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const validateFile = (file: File): string | null => {
@@ -146,11 +145,7 @@ export function FileUpload({
           aria-label="Carregar ficheiros"
         />
         <div className="flex flex-col items-center gap-3">
-          {uploading ? (
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          ) : (
-            <Upload className="h-8 w-8 text-muted-foreground" />
-          )}
+          <Upload className="h-8 w-8 text-muted-foreground" />
           <p className="text-body text-foreground">
             {dragging ? 'Largue os ficheiros aqui' : 'Clique ou arraste ficheiros para carregar'}
           </p>
@@ -189,7 +184,7 @@ export function FileUpload({
               <button
                 type="button"
                 onClick={() => handleRemove(index)}
-                disabled={disabled || uploading}
+                disabled={disabled}
                 className="flex-shrink-0 p-1 rounded hover:bg-accent text-muted-foreground hover:text-destructive transition-colors"
                 aria-label={`Remover ${file.name}`}
               >

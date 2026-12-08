@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/compone
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
-import { Tabs, TabsList, TabsTrigger } from '@afriglobal/ui/components/ui/Tabs';
 import { ScrollArea } from '@afriglobal/ui/components/ui/ScrollArea';
 import { formatRelativeTime } from '@afriglobal/ui/lib/utils';
 import { Search, ChevronRight, Globe, Building2, Target, Plus, Shield } from 'lucide-react';

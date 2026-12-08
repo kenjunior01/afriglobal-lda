@@ -7,13 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/compone
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Label } from '@afriglobal/ui/components/ui/Label';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
-import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
 import { FileUpload } from '@afriglobal/ui/components/ui/FileUpload';
-import { Switch } from '@afriglobal/ui/components/ui/Switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
 import { cn } from '@afriglobal/ui/lib/utils';
-import { Building2, Users, Shield, Globe, CreditCard, Save, Loader2, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import { formatRelativeTime } from '@afriglobal/ui/lib/utils';
+import { Shield, Save, AlertTriangle, CheckCircle, XCircle, Plus } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { toast } from 'sonner';
@@ -114,14 +113,22 @@ const sizes = [
   { value: 'large', label: 'Grande (250+ colaboradores)' },
 ];
 
+const isCompanySize = (value: string): value is CompanyForm['size'] =>
+  sizes.some((size) => size.value === value);
+
 const certifications = ['HACCP', 'ISO 9001', 'ISO 14001', 'ISO 22000', 'GlobalGAP', 'Orgânico', 'Fair Trade', 'Rainforest Alliance', 'UTZ', 'BRC', 'IFS', 'FSSC 22000', 'Halal', 'Kosher'];
 
+const settingsTabs = ['general', 'team', 'verification', 'billing', 'integrations'] as const;
+type SettingsTab = typeof settingsTabs[number];
+
+const isSettingsTab = (value: string): value is SettingsTab =>
+  settingsTabs.some((tab) => tab === value);
+
 export function Settings() {
-  const { company, setCompany, profile } = useAuthStore();
+  const { company, setCompany } = useAuthStore();
   const [logo, setLogo] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<'general' | 'team' | 'verification' | 'billing' | 'integrations'>('general');
+  const [activeTab, setActiveTab] = useState<SettingsTab>('general');
 
   const {
     register,
@@ -155,6 +162,7 @@ export function Settings() {
   const onSubmit = async (data: CompanyForm) => {
     setSaving(true);
     try {
+      let logoUrl = company?.logo_url;
       if (logo) {
         const fileExt = logo.name.split('.').pop();
         const fileName = `logos/${company?.id}-${Date.now()}.${fileExt}`;
@@ -167,7 +175,7 @@ export function Settings() {
           .from('company-assets')
           .getPublicUrl(fileName);
 
-        data = { ...data, logo_url: publicUrl };
+        logoUrl = publicUrl;
       }
 
       const { error } = await supabase
@@ -190,13 +198,13 @@ export function Settings() {
           markets: data.markets,
           needs: data.needs,
           verification_level: data.verificationLevel,
-          logo_url: data.logo_url,
+          logo_url: logoUrl,
         })
         .eq('id', company?.id);
 
       if (error) throw error;
 
-      setCompany({ ...company, ...data });
+      setCompany({ ...company, ...data, logo_url: logoUrl });
       toast.success('Configurações salvas com sucesso!');
     } catch (err: any) {
       toast.error(err.message || 'Erro ao salvar');
@@ -214,7 +222,13 @@ export function Settings() {
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          if (isSettingsTab(value)) setActiveTab(value);
+        }}
+        className="space-y-6"
+      >
         <TabsList>
           <TabsTrigger value="general">Geral</TabsTrigger>
           <TabsTrigger value="team">Equipa</TabsTrigger>
@@ -275,9 +289,8 @@ export function Settings() {
                     <Select
                       value={watch('country')}
                       onValueChange={(v) => setValue('country', v)}
-                      error={errors.country?.message}
                     >
-                      <SelectTrigger><SelectValue placeholder="Selecionar país" /></SelectTrigger>
+                      <SelectTrigger error={!!errors.country}><SelectValue placeholder="Selecionar país" /></SelectTrigger>
                       <SelectContent>
                         {countries.map((c) => <SelectItem key={c.code} value={c.code}>{c.name} ({c.code})</SelectItem>)}
                       </SelectContent>
@@ -288,9 +301,8 @@ export function Settings() {
                     <Select
                       value={watch('sector')}
                       onValueChange={(v) => setValue('sector', v)}
-                      error={errors.sector?.message}
                     >
-                      <SelectTrigger><SelectValue placeholder="Selecionar setor" /></SelectTrigger>
+                      <SelectTrigger error={!!errors.sector}><SelectValue placeholder="Selecionar setor" /></SelectTrigger>
                       <SelectContent>
                         {sectors.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                       </SelectContent>
@@ -301,10 +313,11 @@ export function Settings() {
                   <Label htmlFor="size">Tamanho da empresa *</Label>
                   <Select
                     value={watch('size')}
-                    onValueChange={(v) => setValue('size', v)}
-                    error={errors.size?.message}
+                    onValueChange={(v) => {
+                      if (isCompanySize(v)) setValue('size', v);
+                    }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Selecionar tamanho" /></SelectTrigger>
+                    <SelectTrigger error={!!errors.size}><SelectValue placeholder="Selecionar tamanho" /></SelectTrigger>
                     <SelectContent>
                       {sizes.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                     </SelectContent>
@@ -369,44 +382,38 @@ export function Settings() {
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Certificações</Label>
-                    <Select
+                    <select
                       multiple
-                      value={watch('certifications')}
-                      onValueChange={(v) => setValue('certifications', v)}
+                      value={watch('certifications') ?? []}
+                      onChange={(event) => setValue('certifications', Array.from(event.currentTarget.selectedOptions, (option) => option.value))}
+                      className="min-h-28 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                     >
-                      <SelectTrigger><SelectValue placeholder="Selecionar certificações..." /></SelectTrigger>
-                      <SelectContent>
-                        {certifications.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
+                      {certifications.map((certification) => <option key={certification} value={certification}>{certification}</option>)}
+                    </select>
                   </div>
                   <div className="space-y-2">
                     <Label>Mercados-alvo (países)</Label>
-                    <Select
+                    <select
                       multiple
-                      value={watch('markets')}
-                      onValueChange={(v) => setValue('markets', v)}
+                      value={watch('markets') ?? []}
+                      onChange={(event) => setValue('markets', Array.from(event.currentTarget.selectedOptions, (option) => option.value))}
+                      className="min-h-28 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                     >
-                      <SelectTrigger><SelectValue placeholder="Selecionar países..." /></SelectTrigger>
-                      <SelectContent>
-                        {countries.map((c) => <SelectItem key={c.code} value={c.code}>{c.name} ({c.code})</SelectItem>)}
-                      </SelectContent>
-                    </Select>
+                      {countries.map((country) => <option key={country.code} value={country.code}>{country.name} ({country.code})</option>)}
+                    </select>
                   </div>
                 </div>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Necessidades de negócio</Label>
-                    <Select
+                    <select
                       multiple
-                      value={watch('needs')}
-                      onValueChange={(v) => setValue('needs', v)}
+                      value={watch('needs') ?? []}
+                      onChange={(event) => setValue('needs', Array.from(event.currentTarget.selectedOptions, (option) => option.value))}
+                      className="min-h-28 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                     >
-                      <SelectTrigger><SelectValue placeholder="Selecionar necessidades..." /></SelectTrigger>
-                      <SelectContent>
-                        {['Compradores', 'Fornecedores', 'Parceiros logísticos', 'Distribuidores', 'Investidores', 'Financiamento', 'Tecnologia', 'Certificações'].map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
+                      {['Compradores', 'Fornecedores', 'Parceiros logísticos', 'Distribuidores', 'Investidores', 'Financiamento', 'Tecnologia', 'Certificações'].map((need) => <option key={need} value={need}>{need}</option>)}
+                    </select>
                   </div>
                 </div>
               </CardContent>
@@ -445,7 +452,7 @@ export function Settings() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Badge variant={member.role === 'Admin' ? 'primary' : member.role === 'Sales' ? 'success' : 'info'}>{member.role}</Badge>
+                      <Badge variant={member.role === 'Admin' ? 'default' : member.role === 'Sales' ? 'success' : 'info'}>{member.role}</Badge>
                       <Badge variant={member.status === 'Ativo' ? 'success' : 'warning'}>{member.status}</Badge>
                       <Button variant="ghost" size="icon"><AlertTriangle className="h-4 w-4" /></Button>
                     </div>

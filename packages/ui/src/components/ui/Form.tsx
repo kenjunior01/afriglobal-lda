@@ -1,9 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import * as Slot from '@radix-ui/react-slot';
-import { Controller, ControllerProps, FieldPath, FieldValues, FormProvider, useFormContext } from 'react-hook-form';
-import { cn } from '@/lib/utils';
+import { Controller, ControllerProps, ControllerRenderProps, FieldPath, FieldValues, FormProvider, useFormContext } from 'react-hook-form';
+import { cn } from '../../lib/utils';
 
 const Form = FormProvider;
 
@@ -13,13 +12,18 @@ type FormFieldContextValue<TFieldValues extends FieldValues> = {
 
 const FormFieldContext = React.createContext<FormFieldContextValue<any> | undefined>(undefined);
 
+type FormFieldProps<TFieldValues extends FieldValues> = Omit<ControllerProps<TFieldValues>, 'render'> & {
+  children: (field: ControllerRenderProps<TFieldValues, FieldPath<TFieldValues>>) => React.ReactNode;
+};
+
 const FormField = <TFieldValues extends FieldValues = FieldValues>({
+  children,
   ...props
-}: ControllerProps<TFieldValues>) => {
+}: FormFieldProps<TFieldValues>) => {
   return (
     <Controller {...props} render={({ field }) => (
       <FormFieldContext.Provider value={{ name: props.name }}>
-        {props.children(field)}
+        {children(field)}
       </FormFieldContext.Provider>
     )} />
   );
@@ -30,12 +34,15 @@ const useFormField = () => {
   const itemContext = React.useContext(FormItemContext);
   const { getFieldState, formState } = useFormContext();
 
-  const fieldState = getFieldState(fieldContext.name, formState);
-
   if (!fieldContext) {
     throw new Error('useFormField should be used within <FormField>');
   }
 
+  if (!itemContext) {
+    throw new Error('useFormField should be used within <FormItem>');
+  }
+
+  const fieldState = getFieldState(fieldContext.name, formState);
   const { id } = itemContext;
 
   return {
@@ -68,7 +75,7 @@ FormItem.displayName = 'FormItem';
 
 const FormLabel = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLLabelElement>>(
   ({ className, ...props }, ref) => {
-    const { error, formItemId } = useFormField();
+    const { formItemId } = useFormField();
     return (
       <label
         ref={ref}

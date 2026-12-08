@@ -1,7 +1,7 @@
 import * as React from 'react';
-import * as CommandPrimitive from 'cmdk';
-import { Search, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Command as CommandPrimitive } from 'cmdk';
+import { Loader2 } from 'lucide-react';
+import { cn } from '../../lib/utils';
 
 const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,

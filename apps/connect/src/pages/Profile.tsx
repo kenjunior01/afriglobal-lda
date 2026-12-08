@@ -3,18 +3,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@afriglobal/ui/components/ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/components/ui/Card';
+import { Card, CardContent, CardHeader } from '@afriglobal/ui/components/ui/Card';
 import { Input } from '@afriglobal/ui/components/ui/Input';
 import { Label } from '@afriglobal/ui/components/ui/Label';
 import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/ui/Avatar';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
 import { Separator } from '@afriglobal/ui/components/ui/Separator';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
-import { FileUpload } from '@afriglobal/ui/components/ui/FileUpload';
 import { Switch } from '@afriglobal/ui/components/ui/Switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@afriglobal/ui/components/ui/Select';
-import { cn } from '@afriglobal/ui/lib/utils';
-import { User, Camera, Bell, Shield, Globe, CreditCard, LogOut, Save, Loader2 } from 'lucide-react';
+import { Camera, Save } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { toast } from 'sonner';
@@ -44,6 +42,9 @@ const languages = [
   { code: 'sw', name: 'Kiswahili', flag: '🇰🇪' },
 ];
 
+const isProfileLanguage = (value: string): value is ProfileForm['language'] =>
+  languages.some((language) => language.code === value);
+
 const timezones = [
   'Africa/Maputo', 'Africa/Luanda', 'Africa/Johannesburg', 'Africa/Nairobi',
   'Africa/Accra', 'Africa/Lagos', 'Africa/Kigali', 'Africa/Dar_es_Salaam',
@@ -54,7 +55,6 @@ const timezones = [
 export function Profile() {
   const { profile, setProfile, user } = useAuthStore();
   const [avatar, setAvatar] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const {
@@ -186,27 +186,29 @@ export function Profile() {
                     <Label htmlFor="language">Idioma *</Label>
                     <Select
                       value={watch('language')}
-                      onValueChange={(v) => setValue('language', v)}
-                      error={errors.language?.message}
+                      onValueChange={(v) => {
+                        if (isProfileLanguage(v)) setValue('language', v);
+                      }}
                     >
-                      <SelectTrigger><SelectValue placeholder="Selecionar idioma" /></SelectTrigger>
+                      <SelectTrigger error={!!errors.language}><SelectValue placeholder="Selecionar idioma" /></SelectTrigger>
                       <SelectContent>
                         {languages.map((l) => <SelectItem key={l.code} value={l.code}>{l.flag} {l.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
+                    {errors.language && <p className="text-sm text-destructive" role="alert">{errors.language.message}</p>}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="timezone">Fuso horário *</Label>
                     <Select
                       value={watch('timezone')}
                       onValueChange={(v) => setValue('timezone', v)}
-                      error={errors.timezone?.message}
                     >
-                      <SelectTrigger><SelectValue placeholder="Selecionar fuso" /></SelectTrigger>
+                      <SelectTrigger error={!!errors.timezone}><SelectValue placeholder="Selecionar fuso" /></SelectTrigger>
                       <SelectContent>
                         {timezones.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                       </SelectContent>
                     </Select>
+                    {errors.timezone && <p className="text-sm text-destructive" role="alert">{errors.timezone.message}</p>}
                   </div>
                 </div>
               </TabsContent>
@@ -215,11 +217,11 @@ export function Profile() {
                 <div className="space-y-3">
                   <h4 className="font-medium">Canais de notificação</h4>
                   <div className="grid md:grid-cols-2 gap-4">
-                    {[
+                    {([
                       { key: 'email', label: 'Email', desc: 'Receber notificações por email' },
                       { key: 'push', label: 'Push', desc: 'Notificações no navegador/app' },
                       { key: 'whatsapp', label: 'WhatsApp', desc: 'Notificações via WhatsApp Business' },
-                    ].map((n) => (
+                    ] as const).map((n) => (
                       <div key={n.key} className="flex items-center justify-between p-3 border rounded-lg">
                         <div>
                           <p className="font-medium">{n.label}</p>
@@ -237,11 +239,11 @@ export function Profile() {
                 <div className="space-y-3">
                   <h4 className="font-medium">Tipos de alerta</h4>
                   <div className="grid md:grid-cols-2 gap-4">
-                    {[
+                    {([
                       { key: 'deals', label: 'Negócios', desc: 'Atualizações de deals e pagamentos' },
                       { key: 'opportunities', label: 'Oportunidades', desc: 'Novos matches e listagens' },
                       { key: 'intelligence', label: 'Intelligence', desc: 'Alertas de mercado e regulatórios' },
-                    ].map((n) => (
+                    ] as const).map((n) => (
                       <div key={n.key} className="flex items-center justify-between p-3 border rounded-lg">
                         <div>
                           <p className="font-medium">{n.label}</p>

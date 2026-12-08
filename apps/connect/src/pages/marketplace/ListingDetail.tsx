@@ -3,7 +3,6 @@ import { Button } from '@afriglobal/ui/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@afriglobal/ui/components/ui/Card';
 import { Avatar, AvatarFallback, AvatarImage } from '@afriglobal/ui/components/ui/Avatar';
 import { Badge } from '@afriglobal/ui/components/ui/Badge';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@afriglobal/ui/components/ui/Tabs';
 import { cn } from '@afriglobal/ui/lib/utils';
 import { Building2, Globe, Package, DollarSign, Users, TrendingUp, ExternalLink, MessageSquare, Share2, Flag } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
