@@ -58,12 +58,12 @@ const examples = [
 function Brand() {
   return (
     <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="AfriGlobal Connect">
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-        <Globe2 className="h-5 w-5" />
+      <span className="relative block h-10 w-[51px] shrink-0 overflow-hidden">
+        <img src="/legacy-visual/brand-globe-ball.png" alt="" className="absolute left-0 top-0 h-10 w-[51px] object-cover object-left" />
+        <img src="/legacy-visual/brand-globe-road.png" alt="" className="absolute left-0 top-0 h-10 w-[51px] object-cover object-left" />
       </span>
       <span className="leading-none">
-        <strong className="block font-display text-lg font-bold tracking-tight">AfriGlobal</strong>
-        <small className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Connect</small>
+        <img src="/legacy-visual/brand-name.png" alt="AfriGlobal Connect" className="h-10 w-auto max-w-[145px] object-contain object-left" />
       </span>
     </Link>
   );
