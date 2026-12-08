@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
-    "@afriglobal/ui": "workspace:*",
-    "@afriglobal/auth": "workspace:*",
+    "@afriglobal/ui": "file:../ui",
+    "@afriglobal/auth": "file:../auth",
     "zod": "^3.22.0",
     "date-fns": "^3.6.0"
   },

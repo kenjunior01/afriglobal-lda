@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
-    "@afriglobal/ui": "workspace:*",
+    "@afriglobal/ui": "file:../ui",
     "zod": "^3.22.0"
   },
   "devDependencies": {

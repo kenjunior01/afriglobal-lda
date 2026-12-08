@@ -16,7 +16,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@afriglobal/ui": "workspace:*",
+    "@afriglobal/ui": "file:../ui",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "@react-pdf/renderer": "^3.4.0",

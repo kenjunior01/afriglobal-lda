@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
-    "@afriglobal/ui": "workspace:*",
+    "@afriglobal/ui": "file:../ui",
     "nodemailer": "^6.9.0",
     "zod": "^3.22.0",
     "handlebars": "^4.7.8"
