@@ -10,7 +10,7 @@ type FormFieldContextValue<TFieldValues extends FieldValues> = {
   name: FieldPath<TFieldValues>;
 };
 
-const FormFieldContext = React.createContext<FormFieldContextValue<any> | undefined>(undefined);
+const FormFieldContext = React.createContext<FormFieldContextValue<FieldValues> | undefined>(undefined);
 
 type FormFieldProps<TFieldValues extends FieldValues> = Omit<ControllerProps<TFieldValues>, 'render'> & {
   children: (field: ControllerRenderProps<TFieldValues, FieldPath<TFieldValues>>) => React.ReactNode;

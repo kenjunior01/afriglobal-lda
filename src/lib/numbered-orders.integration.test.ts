@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 const path = `${homedir()}/.cache/lovable-auth/session.json`;
 describe.skipIf(process.env.RUN_ORDER_ACCESS_TESTS !== '1' || !existsSync(path))('numbered order oversight', () => {
+  if (process.env.RUN_ORDER_ACCESS_TESTS !== '1' || !existsSync(path)) return;
+  if (!existsSync('.env')) return;
   const config = Object.fromEntries(readFileSync('.env', 'utf8').split('\n').filter(line => line.includes('=')).map(line => {
     const at = line.indexOf('='); return [line.slice(0, at), line.slice(at + 1).replace(/^['"]|['"]$/g, '')];
   }));

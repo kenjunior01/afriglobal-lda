@@ -74,7 +74,7 @@ export function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-export function debounce<T extends (...args: any[]) => any>(fn: T, ms: number): (...args: Parameters<T>) => void {
+export function debounce<T extends (...args: never[]) => unknown>(fn: T, ms: number): (...args: Parameters<T>) => void {
   let timeoutId: ReturnType<typeof setTimeout>;
   return (...args: Parameters<T>) => {
     clearTimeout(timeoutId);
@@ -82,7 +82,7 @@ export function debounce<T extends (...args: any[]) => any>(fn: T, ms: number): 
   };
 }
 
-export function throttle<T extends (...args: any[]) => any>(fn: T, ms: number): (...args: Parameters<T>) => void {
+export function throttle<T extends (...args: never[]) => unknown>(fn: T, ms: number): (...args: Parameters<T>) => void {
   let lastRun = 0;
   return (...args: Parameters<T>) => {
     const now = Date.now();

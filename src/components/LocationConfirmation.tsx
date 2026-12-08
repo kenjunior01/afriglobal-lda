@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MapPin, TriangleAlert } from 'lucide-react';
+import { AlertTriangle, MapPin } from 'lucide-react';
 import { formatLocationTime, locationFreshness, type ConfirmedLocation } from '@/lib/location-confirmation';
 
 export default function LocationConfirmation({ location, english = false, loading = false, error = false }: { location?: ConfirmedLocation | null; english?: boolean; loading?: boolean; error?: boolean }) {
@@ -18,7 +18,7 @@ export default function LocationConfirmation({ location, english = false, loadin
     {loading ? <p className="text-muted-foreground">{english ? 'Loading confirmation…' : 'A carregar confirmação…'}</p> : error ? <p className="text-muted-foreground">{english ? 'Could not load the location confirmation.' : 'Não foi possível carregar a confirmação de localização.'}</p> : !location ? <p className="text-muted-foreground">{english ? 'No location confirmation recorded.' : 'Ainda sem confirmação de localização registada.'}</p> : <>
       <p className="break-words">{place || (english ? 'Location not recorded' : 'Local não registado')} · {english ? 'approximate area' : 'zona aproximada'}</p>
       {date && <p><time dateTime={location.checked_at}>{date}</time> · {english ? 'Maputo time (UTC+2)' : 'Hora de Maputo (UTC+2)'}</p>}
-      {(freshness === 'stale' || freshness === 'invalid') && <p role="status" className="flex items-start gap-1.5 font-medium text-destructive"><TriangleAlert className="h-4 w-4 shrink-0" />{freshness === 'stale' ? (english ? 'Outdated confirmation — 24 hours or more. The person may have moved.' : 'Localização desatualizada — confirmação com 24 horas ou mais. A pessoa pode ter mudado de local.') : (english ? 'Confirmation time unavailable or inconsistent; current location unknown.' : 'Hora da confirmação indisponível ou inconsistente; localização atual desconhecida.')}</p>}
+      {(freshness === 'stale' || freshness === 'invalid') && <p role="status" className="flex items-start gap-1.5 font-medium text-destructive"><AlertTriangle className="h-4 w-4 shrink-0" />{freshness === 'stale' ? (english ? 'Outdated confirmation — 24 hours or more. The person may have moved.' : 'Localização desatualizada — confirmação com 24 horas ou mais. A pessoa pode ter mudado de local.') : (english ? 'Confirmation time unavailable or inconsistent; current location unknown.' : 'Hora da confirmação indisponível ou inconsistente; localização atual desconhecida.')}</p>}
     </>}
     <p className="text-muted-foreground">{english ? 'Not live GPS. This does not confirm the current location or order status.' : 'Não é GPS em tempo real. Não confirma a localização atual nem o estado da encomenda.'}</p>
   </section>;
