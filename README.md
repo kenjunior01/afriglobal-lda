@@ -1,26 +1,31 @@
 # Afri Global Connect
 
-Considere toda informacao partilhada em anexo para desenvolver uma plataforma de logistica para essa empresa e o link caso precises de mais dados da empresa esta aqui na pagina do facebook https://www.facebook.com/search/top?q=afri%20global%20lda, quero tambem que coloquem uma sicronizacao com whatsapp da empresa onde depois de saber o preco e tudo que o cliente preencher tenha um botao onde carrega tudo para oo whatsapp da empresa com toda informacao e dados do cliente tambem
+Plataforma de intercâmbio entre empreendedores, empresas e indústrias africanas — o objetivo é ser a referência de comércio intra-africano (AfCFTA) com verificação empresarial, matching com IA, negociação na plataforma e pagamentos em moeda local (PAPSS).
 
-This project was built with [Lovable](https://lovable.dev).
+**Live app (logística Afri Global)**: https://afriglobal-lda.lovable.app
 
-**Live app**: https://afriglobal-lda.lovable.app
+## Documentação estratégica
 
-## Build with Lovable
+- [PLANO_REFERENCIA_AFRICA.md](PLANO_REFERENCIA_AFRICA.md) — análise completa, benchmark competitivo, go-to-market por corredores, produto, receita, financiamento e plano 24 meses
+- [roadmap.md](roadmap.md) — plano faseado em execução (Fase 0 → Fase 4) com gates de métricas
+- [ESTUDO_AFRIGLOBAL_CONNECT.md](ESTUDO_AFRIGLOBAL_CONNECT.md) — estudo original
+- [CATALOGO_FUNCIONALIDADES_AFRIGLOBAL_CONNECT.md](CATALOGO_FUNCIONALIDADES_AFRIGLOBAL_CONNECT.md) — catálogo de funcionalidades
+- [REQUISITOS_ESPECIFICOS_AFRIGLOBAL_CONNECT.md](REQUISITOS_ESPECIFICOS_AFRIGLOBAL_CONNECT.md) — requisitos específicos
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/d7e55c5c-115f-4181-abd0-00f10157ed80).
+## Arquitetura
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **App actual (logística Moçambique)**: React + Vite + Tailwind + shadcn/ui, Supabase (auth, RLS, edge functions, realtime), PWA offline-first, PT/EN, IA (Nemotron + Groq), WhatsApp Business
+- **Connect (novo)**: schema multi-tenant `connect_*` em `supabase/migrations/` — países/regiões, setores, empresas verificadas (4 níveis), oportunidades tipadas, negócios, ratings bilaterais, matches com Match Score v1 transparente (geografia 30%, setor 25%, necessidade 25%, tamanho 10%, reputação 10%)
 
-## Development
+## Segurança
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+- NUNCA commitar `.env` nem chaves. Usar `.env.example` como referência e rodar qualquer chave que já tenha sido exposta.
+
+## Desenvolvimento
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
 npm i
 npm run dev
 ```
+
+Projecto criado com [Lovable](https://lovable.dev) — continue a desenvolver no [editor Lovable](https://lovable.dev/projects/d7e55c5c-115f-4181-abd0-00f10157ed80).

@@ -1,95 +1,78 @@
-# Roadmap
-- [x] Melhorar os documentos gerados: PDF da nota em 1 página A4, texto longo sem cortes/páginas numeradas; página de recolha PT/EN responsiva e impressão A4 de 1 página; testes e revisão visual sem erros
-- [x] Disponibilizar sugestões NVIDIA no chat mediante ação do participante, sem enviar nem alterar acordos automaticamente; resposta real formatada e inserida no rascunho validada
-- [x] Mostrar faixa lateral de avisos e notícias publicadas, com cartões no computador, controlo de pausa e acesso no telemóvel; validado a 1280 e 390 px sem cortes nem erros
-- [x] Recuperar blog com NVIDIA e agenda às 07:00 e 17:00 (Maputo), priorizando logística e comércio africanos com fontes reais; execução concluída sem erros e 4 testes de regras aprovados (último horário ignorado por falta de notícia recente relevante)
-- [ ] Ligar o WhatsApp Business oficial +258 84 881 0004; cartão concluído com a ligação anterior de outro número, requer configuração Meta do número oficial
-- [x] Atualizar a credencial NVIDIA pela ligação segura; resposta real HTTP 200 e funções de IA republicadas
-- [x] Atualizar WhatsApp para +258 84 881 0004; destino e texto pré-preenchido testados
-- [x] Numerar pedidos e ligar conversas de encomendas; referência no chat/PDF e pesquisa administrativa validadas com registos existentes, PDF descarregado e telemóvel sem cortes
-- [x] Reservar interpretação/confirmação ao prestador atual; acrescentar seguimento após 24h e escalada de feedback problemático; intervenção técnica resolvida e relida no chat, 12 testes aprovados
-- [x] Automatizar chegadas: confirmação apenas pelo shopper/vendedor, interpretação NVIDIA, avisos 30 min antes e pedido de feedback na hora prevista; agenda de 15 minutos respondeu 200 e 7 testes aprovados
-- [x] Devolver feedback privado ao shopper/vendedor na conversa, sem alterar automaticamente o estado da encomenda; acessos indevidos rejeitados nos testes reais
-- [x] Analisar imagens privadas com NVIDIA mediante ação do participante; imagem sintética analisada em PT/EN, resumo revisto no texto, telemóvel sem cortes e sem URLs públicos
-- [x] Confirmar login/cadastro por email ativo e formulários no telemóvel; não testada criação de uma nova conta nem palavra-passe real
-- [ ] Validar previsão, aviso devido e feedback com encomenda real de shopper/Mercado — ainda não existem conversas elegíveis; não criar participantes ou entregas fictícias
-- [x] Ligar NVIDIA Nemotron como IA principal do chat e Desk; respostas reais, consulta autorizada e histórico relido; fornecedor confirmado nos registos; chave protegida, 9 testes aprovados
-- [x] Melhorar perfil shopper e acrescentar perfil de vendedor no Mercado com Conversar; registo obrigatório e retorno ao perfil validados, conversa real aberta, 694/390/1280 px sem cortes; 5 testes de acesso aprovados; vendedor real continua pendente na tarefa de validação abaixo
-- [x] Ampliar traduções de shoppers públicos, Mercado, cotações, mensagens, IA e tutorial; páginas verificadas a 1280/620/390 px sem cortes
-- [x] Exigir conta antes de solicitar propostas e enviá-las em conversas privadas; proposta/PDF relidos, cadastro e associação indevida bloqueados nos testes
-- [x] Adicionar códigos privados de contacto e mensagens de voz, sem vídeo; áudio sintético gravado, enviado e reproduzido após recarregar; código próprio estável e conversa consigo próprio recusada
-- [ ] Validar conversa por contacto entre duas contas e proposta de vendedor verificado — aguarda segundo participante autorizado e vendedor real, sem criar perfis fictícios
-- [x] Disponibilizar nota de encomenda privada para PDF e partilha no chat; resumo não confirma pagamento, aceitação nem fatura fiscal
-- [x] Melhorar apresentação e recuperação do chatbot, consultas recolhidas e cópia; resposta real e histórico relidos, modelo e permissões preservados; 23 testes locais e 3 testes de acesso aprovados
-- [x] Ampliar inglês em cotações, empresas, carga perigosa, Desk, consentimento GPS e informações partilhadas; navegação e guia validados a 1280/390/620 px sem erros; 9 testes aprovados
-- [x] Criar página Quem somos bilingue integrada no menu e rodapé, sem inventar dados empresariais; imagens existentes e navegação verificadas
-- [x] Ligar Groq como alternativa apenas em créditos esgotados, sem contornar acesso/limites; Desk e chat responderam com conta real, histórico relido e utilização Groq confirmada nos registos; 12 testes aprovados
-- [x] Diagnosticar erro ao conversar com o Desk; aviso de pausa e alternativa de apoio corrigidos, mensagem real guardada e relida; assistente depende de créditos disponíveis
-- [x] Preparar agenda prática de segurança: acessos, proteção de contas, privacidade e resposta a incidentes; documento entregue com responsáveis/prazos a preencher
-- [x] Melhorar localização: consentimento pontual, coordenadas arredondadas, país/cidade/hora sem distrito público, acesso restrito a viagens fechadas; corrigir falhas de leitura, rastreio e topo em ecrãs baixos; 10 testes aprovados e páginas a 1280/390/620 px sem erros
-- [ ] Validar confirmação GPS real com leitura posterior e encomenda real — exige localização verdadeira do shopper e encomenda existente; recusa de permissão e entrada inválida verificadas sem gravar localização fictícia
-- [x] Mostrar data/hora de Maputo e aviso após 24h; separar localização, estado da encomenda e consultas de voo/navio; 12 testes aprovados, perfil real e telemóvel validados; cenário antigo testado sem gravar dados fictícios, conta real sem encomendas para validar esse percurso completo
-- [x] Aplicar fundo de estrada às restantes páginas de serviços, compras, mercado, perfis, instalação e conversas; quinze páginas verificadas nos dois modos sem duplicações/cortes, conversas com sessão real, movimento reduzido respeitado
-- [x] Adaptar referências Awwwards aos menus: navegação editorial, pesquisa de serviços sem distinção de acentos, transições suaves; pesquisa/idioma/temas/navegação validados a 320/393/694/1280 px, movimento reduzido e 6 testes de avisos aprovados
-- [x] Adaptar menus a telemóveis, tablets e computadores; atalhos, serviços agrupados e ações fixas; navegação e Escape validados a 320/393/694/1024/1536 px sem cortes nem erros, 6 testes de avisos aprovados
-- [x] Rever textos técnicos em páginas e painéis; retirados detalhes técnicos nos erros de consultas/blog e resultados internos da IA, preservadas datas, limitações e atribuições
-- [x] Corrigir notificações e indicadores com dados reais; contagem total independente da lista, atualização entre sessões, erros distintos de zero; 18 testes e conta real com 3 avisos, leitura persistida e telemóvel validados
-- [x] Levar visual e acompanhamento de Rastrear aos cinco painéis com seleção autorizada e etapas por serviço; admin com 3 envios/histórico e página pública validados, modos e 393 px sem cortes, conta sem envios e 9 testes aprovados; operações reais de vendedor/motorista continuam a aguardar perfis
-- [x] Refinar painéis com vidro e luz nas cores oficiais, microinterações nos gráficos e entradas ao deslocar; admin real validado nos dois modos e a 393 px, legendas/tabela funcionais, sem erros, movimento reduzido e 5 testes aprovados
-- [x] Redesenhar painéis com referências fornecidas: modo diurno/noturno persistente, contadores animados, distribuição ampliada e movimento suave nos estados; admin/cliente/shopper validados, sem cortes a 320/393/694 px, movimento reduzido e 5 testes aprovados
-- [x] Melhorar painéis com referências UI Layouts/dashboard-template: atalhos, exportação de resumo, tabelas, totais por período, percentagens e recuperação de erros; 11 testes aprovados
-- [x] Validar shopper real, cliente e admin; gráficos e períodos funcionam a 320/393 px sem cortes, movimento reduzido respeitado; vendedor/motorista mostram acesso em falta e recuperam de erros
-- [ ] Validar gráficos e operações reais de vendedor e motorista — não existem contas registadas/associadas desses perfis; não criar perfis fictícios nem alterar privilégios
-- [ ] Avisos privados de email preparados e publicados; 6 testes aprovados, mensagem real persiste e evento falso rejeitado; envio aguarda email da equipa (formulário recusado)
-- [x] Avaliar notificações WhatsApp, visualização real de voos e alternativa gratuita de mapas com custos e limites claros; sem contratar serviços nem incorporar sites sem licença
-- [x] Melhorar os cinco painéis com gráficos reais, resumos visuais e animações suaves; cliente/admin validados com sessão e sem cortes no telemóvel, restantes perfis sem registo nesta conta
-- [x] Centralizar conversas entre clientes, shoppers, vendedores e equipa; comprovativos privados e ligados aos pedidos
-- [x] Integrar assistente IA com contexto autorizado; resposta real e duas conversas restauradas sem mistura
-- [x] Harmonizar navegação e serviços; avisos sobre negociações e comprovativos dentro da plataforma
-- [x] Validar troca entre duas contas autorizadas, permissões e comprovativos privados; envio atómico, proteção contra terceiros e 8 testes aprovados
-- [x] Ligar Frankfurter com data e fonte das taxas
-- [x] Ligar OpenRouteService e testar Maputo–Beira, Beira–Chimoio e Nampula–Nacala
-- [x] Consultar voos Aviationstack com cobertura, custos e atualização — TK38 devolveu dados reais
-- [x] Avaliar alternativa marítima gratuita e disponibilizar ligação externa de consulta sem contratar API
-- [x] Criar /explorar separado do rastreio de encomendas; testar sessão real, consultas e telemóvel
-- [x] Avaliar APIs adequadas à logística, shoppers e Mercado Nacional
-- [x] Tornar camião mais lento e limitar percurso à estrada visível do globo
-- [x] Corrigir tamanho do camião no globo para ficar visível sobre a estrada
-- [x] Rodar apenas a bola do globo, mantendo estrada fixa e camião em ciclo circular
-- [x] Afinar camião do A e rotação completa do globo com camião na rota circular
-- [x] Animar globo e rota da logo no topo, mantendo nome estável
-- [x] Animar um camião na estrada do A em ciclo contínuo
-- [x] Melhorar topo e logo; escolha de todas as províncias de Moçambique
-- [x] Logo AfriGlobal consistente e suavemente animada nas páginas, registo e painéis
-- [x] Rever os cinco acessos: email inválido, sessão real e encaminhamento dos quatro fornecedores; esclarecer vantagens e requisitos
-- [ ] Concluir login com palavra-passe válida e consentimento nos quatro fornecedores — aguarda testes pessoais do utilizador; revisão ainda não publicada
-- [x] Ativar email, Google, Apple, Microsoft e Lovable; verificar selfie/BI apenas para shoppers e vendedores
-- [x] Área do cliente (/conta) com envios e associação por código+telefone
-- [x] Avisos automáticos (sino em tempo real + alertas no telemóvel)
-- [x] Português / inglês (cabeçalho, menu, conta)
-- [x] Rastreio público sem expor telefones dos clientes
-- [ ] Traduzir restantes páginas (início e conta feitos; calculadora, empresas, carga perigosa por fazer)
-- [x] Painel da equipa: motoristas, relatórios, pesquisa, exportação
-- [x] Avisos por WhatsApp automáticos ao mudar estado do envio (fora de 24h precisa modelo aprovado)
-- [ ] Dados reais da empresa (WhatsApp, NUIT, licença, horários) — aguarda utilizador
-- [x] Personal shoppers: verificação, viagens, pedidos, inspeção no armazém, avaliações
-- [x] Segurança de shoppers/pedidos revista; GPS de presença; denúncias
-- [x] Atribuir admin (ernestoventuramjunior@gmail.com)
-- [x] Painel do motorista (/motorista) + atalhos "Os meus painéis" na conta
-- [ ] Ligar pagamentos e WhatsApp Business — aguarda decisão do utilizador
-- [x] Activar Paddle — não é possível: Paddle não aceita serviços de transporte e o Stripe integrado não está disponível em Moçambique
-- [x] Planear campanha gratuita para empresas
-- [x] Métodos de acesso completos: Google, email/password, recuperação de palavra-passe (/reset-password)
+# Roadmap — AfriGlobal Connect (Referência de Intercâmbio em África)
+
+> Plano em vigor desde 08/12/2026. Detalhe completo e justificações em **PLANO_REFERENCIA_AFRICA.md**.
+> Estratégia: **corredores em vez de países**, **compradores âncora antes de massa**, **confiança como produto**, **PAPSS como trilho de pagamentos**, **gates de métricas antes de expandir**.
+
+## Fase 0 — Segurança e fundação (Semanas 1–2)
+
+- [x] Remover `.env` com chaves reais do repositório público; atualizar `.gitignore`
+- [ ] **Rodar todas as chaves expostas** (Supabase anon/service, NVIDIA, Groq, WhatsApp) — urgente
+- [ ] Aplicar a migration `supabase/migrations/20261208090000_*.sql` (schema `connect_*`: países, setores, empresas, oportunidades, negócios, ratings, matches + Match Score v1 + RLS)
+- [ ] Validar RLS com 2 contas reais de teste (empresa compradora + vendedora)
+- [ ] Ativar CI no GitHub (lint + testes) e backup mensal do Supabase (pg_dump fora do vendor)
+- [ ] Perfil Empresarial guiado (reutiliza verificação BI/NUIT/selfie) + página pública SEO `/company/{slug}`
+
+## Fase 1 — Corredor 1: Moçambique ↔ África do Sul (Meses 1–6)
+
+- [ ] Listar 20 compradores âncora (importadores agro/manufatura ZA+MZ) com contactos reais
+- [ ] MoU com CTA (canal oficial de onboarding) + 1 banco MZ e 1 banco ZA (co-branding)
+- [ ] Listagens tipadas (comprar/vender/parceria/investimento/serviço) com filtros por corredor, HS code e verificação mínima
+- [ ] Chat de negociação por oportunidade (reutiliza chat atómico) + proposta estruturada em PDF
+- [ ] Rating bilateral pós-deal com tags (comunicação, qualidade, prazo, pagamento, documentação)
+- [ ] Digest matinal WhatsApp/email: 3 matches + 1 alerta regulatório + 1 insight de corredor
+- [ ] Gate G1 (Mês 3): ≥250 empresas verificadas N3+; matches→chat ≥35%
+- [ ] Gate G2 (Mês 6): ≥500 empresas (300 MZ + 200 ZA); ≥20 deals/mês documentados; chat→deal ≥10%
+
+## Fase 2 — Confiança, receita e pagamentos (Meses 4–9)
+
+- [ ] Reputação portátil (página/PDF exportável: deals, ratings, tempo de resposta, países)
+- [ ] Disputas com mediação de câmaras (SLA 14 dias) + registo transparente no perfil
+- [ ] Seguro de crédito comercial via seguradora parceira cotado no fluxo do deal
+- [ ] Pacote Comprador Âncora pago (US$300–500/mês) + onboarding assistido pago (US$30–100/empresa)
+- [ ] Teste A/B de preço Professional em moeda local (MZN/ZAR) vs USD — só após G2
+- [ ] Integração PAPSS no corredor 1 (liquidação bancária em moeda local) + PSP (M-Pesa/e-Mola/Flutterwave) para tickets pequenos
+- [ ] Escrow opcional via parceiro de custódia; taxa de transação 1–2% só quando tocar no dinheiro
+- [ ] AfCFTA Tariff Finder (widget público produto × par de países)
+
+## Fase 3 — Onda 2: EAC e Enterprise (Meses 10–15)
+
+- [ ] Lançamento EAC: MoU KNCCI + Equity Bank; onboarding assistido Nairobi; +1.500 empresas
+- [ ] Gate G3 (Mês 12): ≥2.000 empresas em 2 ondas; GMV documentado ≥US$5M; NPS ≥50
+- [ ] Tier Enterprise (multi-utilizador, data room, API v0, gestor dedicado)
+- [ ] Intelligence v1: alertas regulatórios curados por parceiros + dashboards país/setor (só dados próprios)
+- [ ] IA: scouting contínuo por HS code (licitações/feiras/notícias) + tradução PT/EN/FR no chat
+- [ ] Índice trimestral público "Comércio Intra-Africano por Corredor" (dados agregados anónimos)
+
+## Fase 4 — Onda 3: ECOWAS e escala (Meses 16–24)
+
+- [ ] ECOWAS: Gana ↔ Nigéria ↔ Costa do Marfim (GEPA, GCB) + SADC extra (Zâmbia, Malawi, Angola)
+- [ ] Escrow completo + trade finance de parceiro bancário (factoring/LC) no fluxo do deal
+- [ ] Programa "Primeiro Negócio África" (incubação embutida) em 2 hubs por região
+- [ ] Presença IATF (feira Afreximbank) — digitalizar contacts da feira na plataforma
+- [ ] Meta 24 meses: 10.000+ empresas verificadas, US$50M+ GMV documentado, ARR ≥US$500k, 15+ MoUs institucionais
+- [ ] Preparar seed/Série A (tese: dados transacionais + reputação portátil + 3 corredores provados)
+
+## Backlog adiado (não construir antes da Fase 4)
+
+- [ ] Digital twin completo e simulação de negócios
+- [ ] Agente autónomo de negociação (só scouting/assistente até lá)
+- [ ] Credenciais verificáveis W3C / blockchain de reputação
+- [ ] Data co-op de intelligence coletiva
+- [ ] Corredor-OS completo (documentação unificada multi-transportador)
+- [ ] SSO SAML, marketplace de seguros multi-API
+
+## Pendências operacionais herdadas (app logístico Afri Global)
+
+- [ ] Ligar o WhatsApp Business oficial +258 84 881 0004 (requer configuração Meta do número oficial)
+- [ ] Validar previsão, aviso e feedback com encomenda real de shopper/Mercado (sem perfis fictícios)
+- [ ] Validar conversa por contacto entre duas contas e proposta de vendedor verificado
+- [ ] Validar confirmação GPS real com encomenda real
+- [ ] Validar gráficos e operações reais de vendedor e motorista
+- [ ] Avisos privados de email — envio aguarda email da equipa
+- [ ] Concluir login com palavra-passe/consentimento nos quatro fornecedores (testes pessoais)
+- [ ] Traduzir restantes páginas (calculadora, empresas, carga perigosa)
+- [ ] Dados reais da empresa (WhatsApp, NUIT, licença, horários)
+- [ ] Disputas no painel com reembolso; pagamentos online
+- [ ] Rastreio de compras com fotos/peso da inspeção + SMS
+- [ ] Facebook/Instagram ads — ligação por concluir
 - [ ] Plano para atrair mais visitantes (pedido 15/10/2026)
-- [x] Blog com publicação automática (07:00/17:00 Maputo, notícias reais com fontes, autor Equipa Afri Global)
-- [x] Slideshow lento; viagens com kg/taxa/prazo + Reservar kg; calculadora custo total; itens proibidos; /guia /termos /assistente /noticias; WhatsApp com cotação
-- [x] Verificação com BI/NUIT/selfie (fotos) + novo design de login
-- [x] Mercado Nacional entre províncias (vendedores verificados, GPS, produtos, pedidos "Procura-se")
-- [x] AfriGlobal Desk (/desk): pedido por texto, estimativa, documentos, recolha com código, recibo, envios habituais, avisos da equipa
-- [ ] Rastreio de compras com fotos/peso da inspeção + SMS — próximo passo
-- [ ] Disputas no painel com reembolso; pagamentos online — pagamentos indisponíveis em Moçambique
-- [ ] Facebook/Instagram ads: ligação por concluir — aguarda utilizador
-- [x] Fundos animados únicos no login e no registo
-- [x] Newsletter (inscrição guardada)
-- [x] Incentivo "Torne-se personal shopper" + shoppers locais em Moçambique (GPS província/distrito)
-- [x] Perfil público do shopper (foto/info opcional) com avaliações e comentários
