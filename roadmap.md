@@ -1,19 +1,23 @@
 # Roadmap — AfriGlobal Connect (Referência de Intercâmbio em África)
 
 > Plano em vigor desde 08/12/2026. Detalhe completo e justificações em **PLANO_REFERENCIA_AFRICA.md**.
-> Estratégia: **corredores em vez de países**, **compradores âncora antes de massa**, **confiança como produto**, **PAPSS como trilho de pagamentos**, **gates de métricas antes de expandir**.
+> Estratégia: **produto pan-africano desde o dia 1 (registo aberto aos 54 países)**, **corredores como foco comercial**, **compradores âncora antes de massa**, **confiança como produto**, **logística integrada no fluxo do negócio**, **PAPSS como trilho de pagamentos**, **gates de métricas antes de expandir**.
 
 ## Fase 0 — Segurança e fundação (Semanas 1–2)
 
 - [x] Remover `.env` com chaves reais do repositório público; atualizar `.gitignore`
 - [ ] **Rodar todas as chaves expostas** (Supabase anon/service, NVIDIA, Groq, WhatsApp) — urgente
 - [ ] Aplicar a migration `supabase/migrations/20261208090000_*.sql` (schema `connect_*`: países, setores, empresas, oportunidades, negócios, ratings, matches + Match Score v1 + RLS)
+- [ ] Aplicar a migration `20261208120000_pan_african_upgrade.sql` — 54 países, 4 tipos de empresa, módulo logístico completo, tax_id genérico, Match Score v2
+- [ ] Implementar o registo pan-africano conforme **REGISTO_PAN_AFRICANO.md** (tipo de empresa → país → etiqueta fiscal dinâmica → módulo do tipo)
 - [ ] Validar RLS com 2 contas reais de teste (empresa compradora + vendedora)
 - [ ] Ativar CI no GitHub (lint + testes) e backup mensal do Supabase (pg_dump fora do vendor)
-- [ ] Perfil Empresarial guiado (reutiliza verificação BI/NUIT/selfie) + página pública SEO `/company/{slug}`
+- [ ] Perfil Empresarial guiado conforme **REGISTO_PAN_AFRICANO.md** (4 tipos de empresa, tax_id genérico, verificação 4 níveis com trilha auditável) + página pública SEO `/company/{slug}`
 
 ## Fase 1 — Corredor 1: Moçambique ↔ África do Sul (Meses 1–6)
 
+- [ ] **Registo aberto aos 54 países africanos desde o dia 1** (4 tipos de empresa) — o corredor 1 é o foco comercial e de marketing, nunca o limite do produto
+- [ ] **Módulo Logística**: perfis de transportistas (frota, modos, países/portos/fronteiras, licenças) + feed de pedidos de logística + cotações + matching dedicado (tabelas `connect_logistics_*`)
 - [ ] Listar 20 compradores âncora (importadores agro/manufatura ZA+MZ) com contactos reais
 - [ ] MoU com CTA (canal oficial de onboarding) + 1 banco MZ e 1 banco ZA (co-branding)
 - [ ] Listagens tipadas (comprar/vender/parceria/investimento/serviço) com filtros por corredor, HS code e verificação mínima
@@ -21,13 +25,14 @@
 - [ ] Rating bilateral pós-deal com tags (comunicação, qualidade, prazo, pagamento, documentação)
 - [ ] Digest matinal WhatsApp/email: 3 matches + 1 alerta regulatório + 1 insight de corredor
 - [ ] Gate G1 (Mês 3): ≥250 empresas verificadas N3+; matches→chat ≥35%
-- [ ] Gate G2 (Mês 6): ≥500 empresas (300 MZ + 200 ZA); ≥20 deals/mês documentados; chat→deal ≥10%
+- [ ] Gate G2 (Mês 6): ≥500 empresas (300 MZ + 200 ZA); ≥30 transportistas com perfil activo no corredor 1; ≥20 deals/mês documentados; chat→deal ≥10%
 
 ## Fase 2 — Confiança, receita e pagamentos (Meses 4–9)
 
 - [ ] Reputação portátil (página/PDF exportável: deals, ratings, tempo de resposta, países)
 - [ ] Disputas com mediação de câmaras (SLA 14 dias) + registo transparente no perfil
 - [ ] Seguro de crédito comercial via seguradora parceira cotado no fluxo do deal
+- [ ] Adjudicação de transportista dentro do deal (pedidos + cotações de logística ligadas ao negócio; meta: ≥30% dos deals com logística na plataforma)
 - [ ] Pacote Comprador Âncora pago (US$300–500/mês) + onboarding assistido pago (US$30–100/empresa)
 - [ ] Teste A/B de preço Professional em moeda local (MZN/ZAR) vs USD — só após G2
 - [ ] Integração PAPSS no corredor 1 (liquidação bancária em moeda local) + PSP (M-Pesa/e-Mola/Flutterwave) para tickets pequenos
