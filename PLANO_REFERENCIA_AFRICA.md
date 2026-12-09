@@ -138,18 +138,54 @@ O "Programa Primeiro Negócio África" do estudo mantém-se, mas entra **depois*
 
 ---
 
+## 5-A. IDENTIDADE PAN-AFRICANA E LOGÍSTICA — DECISÃO DE 08/12/2026
+
+> Correção de rumo: a plataforma "parecia moçambicana". A partir deste ponto o produto é africano de ponta a ponta. Moçambique é a casa do fundador e o corredor 1 é o foco comercial — nunca a identidade do produto.
+
+### 5-A.1 O que muda na identidade
+
+- **Copy oficial**: "A praça de intercâmbio entre empreendedores, empresas e indústrias de toda a África". Nunca "plataforma moçambicana de…". Fundada em Moçambique, construída para África.
+- **Registo aberto aos 54 países** desde o dia 1 — base `connect_countries` completa com região geográfica (5 zonas), moeda e comunidade económica regional (REC) por país. O corredor 1 (MZ↔ZA) recebe marketing e parcerias; o produto recebe todos.
+- **Identificação fiscal genérica**: cada país usa o seu número (NUIT-MZ, CAC/TIN-NG, KRA PIN-KE, TPIN-ZM, NIF-AO, RCCM-CD, IFU-UEMOA, Registo Comercial-EG/MA). O NUIT deixa de ser campo único e obrigatório no registo (passa a exigência do Nível 2) — respeita a realidade informal sem bloquear o funil.
+- **4 línguas na rota do produto**: PT e EN já existem; FR entra na Onda 2, AR na Onda 3. PAPSS e mobile money (M-Pesa, Airtel, e-Mola, MTN MoMo, Orange Money) são métodos de pagamento de primeira classe no perfil, não extras.
+- **Moeda de referência USD** (comparabilidade entre países) com display em moeda local.
+
+### 5-A.2 Logística como pilar (não como sector)
+
+Uma praça de intercâmbio sem logística é um catálogo; com logística, é transação completa:
+
+- **Quem entra**: transportadores rodoviários, transitários/freight forwarders, agentes alfandegários, armazenistas, operadores ferroviários/marítimos/aéreos, courier, cadeia de frio, carga perigosa e de projeto.
+- **Como entra**: registo dedicado (frota, modos de transporte, países/portos/fronteiras servidos, licença aduaneira, capacidade mensal) → perfis públicos pesquisáveis.
+- **Fluxo comercial**: qualquer empresa abre um **pedido de logística** (ligado ou não a um negócio) → transportistas elegíveis recebem o pedido e submetem **cotações** (preço, transit time, validade) → adjudicação na plataforma alimenta GMV de serviços e reputação.
+- **Match logístico** (função SQL transparente): cobertura origem+destino 50%, serviços necessários 20%, reputação 15%, credenciais (licença aduaneira, AEO/ISO) 15%.
+- **Meta mensurável**: Fase 2 → ≥100 transportistas activos nos corredores activos; ≥30% dos deals fechados com pedido de logística registado na plataforma.
+
+### 5-A.3 O que foi alterado no schema (migration `20261208120000`)
+
+| Área | Mudança |
+|---|---|
+| `connect_countries` | 15 → 54 países; região em 5 zonas (norte/oeste/este/central/austral); coluna `recs` (sadc, eac, ecowas, comesa, amu, igu, cemac, eccas, aes) |
+| `connect_companies` | `company_type` (4 tipos); `tax_id` + `tax_id_type` (fim do NUIT único); `languages`, `payment_methods`, `currencies_accepted`, `export_markets`, `revenue_range_usd`, `afcfta_utilizador` |
+| `connect_opportunities` | `scope` (corredor/regional/África); `origin_country`/`destination_country`; `service_category`; `photos` |
+| Tabelas novas | `connect_logistics_profiles`, `connect_logistics_requests`, `connect_logistics_quotes`, `connect_logistics_matches`, `connect_verification_events` |
+| Matching | `connect_match_score_detail` v2 (alcance + `export_markets` + rota logística); `connect_match_logistics_detail` + `connect_generate_logistics_matches` |
+
+Especificação de formulários para implementar na app: **REGISTO_PAN_AFRICANO.md** (tipos de conta, campos por tipo, etiqueta fiscal por país, fluxo de pedidos/cotações, checklist Lovable).
+
+---
+
 ## 6. PRODUTO E MATCHING — O QUE CONSTRUIR, EM QUE ORDEM
 
 ### 6.1 Fundação técnica (Meses 1–2) — já arrancada neste commit
 
-- **Schema multi-tenant `connect_*`** (migration `20261208090000` incluída): países/regiões, setores, empresas com verificação em 4 níveis, oportunidades tipadas (comprar/vender/parceria/investimento/serviço), negócios, ratings bilaterais, matches com score — tudo com RLS e isolado do app logístico existente.
-- **Match Score v1 transparente** implementado como função SQL: geografia 30%, setor 25%, necessidade (HS codes) 25%, tamanho 10%, reputação 10% — o utilizador vê o "porquê" do match (fonte de confiança, não caixa-preta).
+- **Schema multi-tenant `connect_*`** (migrations `20261208090000` + `20261208120000` incluídas): países/regiões (54 países), setores, empresas com verificação em 4 níveis e 4 tipos de conta, oportunidades tipadas (comprar/vender/parceria/investimento/serviço), negócios, ratings bilaterais, matches com score, perfis/pedidos/cotações de logística — tudo com RLS e isolado do app logístico existente.
+- **Match Score v2 transparente** implementado como função SQL — comercial: geografia 30%, setor 25%, necessidade (HS codes) 25%, tamanho 10%, reputação 10%; logístico: cobertura 50%, serviços 20%, reputação 15%, credenciais 15% — o utilizador vê o "porquê" do match (fonte de confiança, não caixa-preta).
 - **Perfil empresarial público SEO** (`/company/{slug}`, schema.org) — o diretório público é também motor de aquisição orgânica.
-- **Onboarding guiado** reutilizando verificação BI/NUIT/selfie existente.
+- **Onboarding guiado** conforme REGISTO_PAN_AFRICANO.md (país primeiro, tipo de conta, etiqueta fiscal dinâmica).
 
 ### 6.2 Camada transacional (Meses 2–4)
 
-- Listagens tipadas com filtros (país, corredor, HS code, verificação mínima, certificações);
+- Listagens tipadas com filtros (país, corredor, HS code, verificação mínima, certificações, tipo de empresa);
 - Chat de negociação (reutiliza o chat atómico) + **proposta estruturada PDF** (reutiliza gerador PDF);
 - Rating bilateral pós-deal com tags (comunicação, qualidade, prazo, pagamento);
 - Digest matinal WhatsApp/email: 3 matches + 1 alerta regulatório + 1 insight de corredor (reutiliza a infra do blog/WhatsApp já operacional).
@@ -159,7 +195,7 @@ O "Programa Primeiro Negócio África" do estudo mantém-se, mas entra **depois*
 1. **Reputação portátil**: página de reputação exportável (PDF/VC futuro) — deals, ratings, tempo de resposta, países transacionados; segue a empresa para bancos e parceiros.
 2. **Disputas com mediação de câmaras** (SLA 14 dias) — transforma a câmara parceira em árbitro com skin-in-the-game e a plataforma em terra neutra.
 3. **Seguro de crédito comercial** via seguradora parceira (Atradius/Coface ou local) cotado no fluxo do deal.
-4. **Verificação contínua** (expiração de NUIT/licenças/certificados com alerta automático).
+4. **Verificação contínua** (expiração de NUIT/licenças/certificados com alerta automático) + trilha auditável em `connect_verification_events`.
 5. **Fraude**: ML leve sobre padrões (rating manipulation, wash trading, ghosting) + revisão humana — a confiança quebra-se uma vez e a referência morre.
 
 ### 6.4 Pagamentos — PAPSS primeiro (Meses 6–12)
@@ -277,8 +313,8 @@ Globo animado de camiões, corredor-OS completo, data co-op, credenciais W3C, SS
 
 | Trim | Foco | Entregas | Metas |
 |------|------|----------|-------|
-| **T1** | Fundação + Corredor 1 | Schema connect_* aplicado; perfil+verificação; feed+match v1; MoU CTA + 1 banco MZ; 50 âncoras contactadas | 250 empresas verificadas; 10 âncoras assinadas |
-| **T2** | Transacional Corredor 1 | Listagens tipadas; chat+proposta PDF; rating duplo; digest matinal | 500 empresas (300 MZ+200 ZA); 20 deals/mês documentados |
+| **T1** | Fundação + Corredor 1 | Schema connect_* aplicado (2 migrations); registo panafricano (4 tipos de empresa); perfil+verificação; feed+match v2; MoU CTA + 1 banco MZ; 50 âncoras contactadas | 250 empresas verificadas; 10 âncoras assinadas |
+| **T2** | Transacional Corredor 1 | Listagens tipadas; chat+proposta PDF; rating duplo; digest matinal; módulo logística (pedidos+cotações) | 500 empresas (300 MZ+200 ZA); ≥30 transportistas activos; 20 deals/mês documentados |
 | **T3** | Confiança + receita | Disputas; reputação portátil; pacote âncora pago; teste de preço Pro local | 20+ deals/mês; US$8–15k MRR; G2 verde |
 | **T4** | Pagamentos + Onda 2 | PAPSS/parceiro no corredor 1; Tariff Finder; lançamento EAC (KNCCI/Equity) | 1.500 empresas; US$2M+ GMV documentado |
 | **T5–T6** | Onda 2 + Enterprise | Corredor EAC a densidade; tier Enterprise; API pública v0; índice trimestral | 3.500+ empresas; US$10M GMV acumulado |
@@ -289,7 +325,7 @@ Globo animado de camiões, corredor-OS completo, data co-op, credenciais W3C, SS
 ## 12. CHECKLIST DOS PRÓXIMOS 7 DIAS
 
 1. [ ] **Rodar todas as chaves expostas** (Supabase, NVIDIA, Groq, WhatsApp) — urgente;
-2. [ ] Aplicar a migration `connect_*` e validar RLS com 2 contas de teste reais;
+2. [ ] Aplicar as duas migrations `connect_*` (núcleo + upgrade panafricano `20261208120000`) e validar RLS com 2 contas de teste reais;
 3. [ ] Listar 20 compradores âncora do corredor 1 (importadores agro/manufatura ZA+MZ) com contactos;
 4. [ ] Pedir reunião ao CTA (Confederação das Associações Económicas de Moçambique) com proposta de MoU;
 5. [ ] Ativar CI (lint+tests) no repositório;
