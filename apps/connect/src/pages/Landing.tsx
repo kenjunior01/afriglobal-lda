@@ -132,6 +132,22 @@ export function Landing() {
             </nav>
           )}
         </div>
+        <nav aria-label="Navegação principal" className="border-t border-border/50">
+          <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto overscroll-x-contain px-3 py-1 sm:px-5 [scrollbar-width:thin]">
+            {[
+              ['/', 'Início', Globe2],
+              ['/opportunities', 'Oportunidades', Search],
+              ['/marketplace', 'Marketplace', Store],
+              ['/map', 'Rotas', Compass],
+              ['/conversations', 'Mensagens', MessageCircle],
+              ['/intelligence', 'Dados', TrendingUp],
+            ].map(([path, label, Icon]) => (
+              <Link key={path as string} to={path as string} className="header-nav-link flex h-11 shrink-0 items-center gap-1.5 rounded-none px-3 text-xs text-muted-foreground hover:text-primary sm:text-sm">
+                {Icon && <Icon className="h-4 w-4" />}{label as string}
+              </Link>
+            ))}
+          </div>
+        </nav>
         <div className="border-t border-border/60 bg-muted/45">
           <div className="mx-auto flex min-h-11 max-w-7xl items-center gap-2 px-3 sm:px-5">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-secondary" />
@@ -174,7 +190,7 @@ export function Landing() {
             </div>
           </div>
 
-          <div className="relative z-10 mx-auto -mt-28 max-w-3xl px-4 sm:px-6">
+          <div className="relative z-10 mx-auto -mt-28 max-w-2xl px-4 sm:px-6">
             <div className="rounded-3xl border border-border/60 bg-card/95 p-3 shadow-2xl backdrop-blur-xl">
               <form onSubmit={submitSearch} className="flex items-center gap-2">
                 <div className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground"><Sparkles className="h-4 w-4" /></div>
@@ -194,19 +210,19 @@ export function Landing() {
         </section>
 
         <section className="py-5">
-          <div className="mx-auto grid max-w-3xl grid-cols-3 gap-y-5 px-4 sm:grid-cols-6 sm:px-6">
+          <div className="mx-auto grid max-w-2xl grid-cols-3 gap-y-5 px-4 sm:grid-cols-6 sm:px-6">
             {quickLinks.map(({ label, path, icon: Icon, tone }) => <Link key={label} to={path} className="group flex flex-col items-center gap-1 text-center"><span className={`grid h-12 w-12 place-items-center rounded-2xl transition-transform group-active:scale-90 ${tone}`}><Icon className="h-5 w-5" /></span><span className="text-[10px] font-medium text-foreground">{label}</span></Link>)}
           </div>
         </section>
 
-        <section className="mx-auto max-w-3xl px-4 pb-7 sm:px-6">
+        <section className="mx-auto max-w-2xl px-4 pb-7 sm:px-6">
           <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border/70 bg-card p-3 sm:grid-cols-4">
             {[['54', 'países conectados'], ['1.4B', 'consumidores'], ['$3.4T', 'PIB combinado'], ['24/7', 'novas oportunidades']].map(([value, label]) => <div key={label} className="rounded-xl bg-muted/55 px-2 py-3 text-center"><strong className="block font-display text-xl text-primary">{value}</strong><span className="text-[10px] text-muted-foreground">{label}</span></div>)}
           </div>
         </section>
 
         <section className="border-y border-border/70 bg-card/60 py-8">
-          <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl px-4 sm:px-6">
             <div className="mb-5 flex items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">AfriGlobal Connect</p><h2 className="mt-1 font-display text-2xl font-bold">Tudo para fazer negócios em África</h2></div><Link to="/register" className="hidden items-center gap-1 text-xs font-semibold text-primary sm:flex">Ver tudo <ArrowRight className="h-3.5 w-3.5" /></Link></div>
             <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Serviços AfriGlobal">
               {services.map(({ path, label, icon: Icon }) => <Link key={label} to={path} className="flex min-h-14 items-center gap-2 rounded-xl border border-border bg-background px-3 py-3 text-left text-xs font-medium transition hover:border-primary/50 hover:bg-primary/5"><Icon className="h-4 w-4 shrink-0 text-primary" /><span>{label}</span></Link>)}
@@ -224,6 +240,22 @@ export function Landing() {
         </div>
         <div className="border-t border-secondary-foreground/10"><div className="mx-auto max-w-7xl px-4 py-4 text-xs opacity-60 sm:px-6">© {new Date().getFullYear()} AfriGlobal Connect. Todos os direitos reservados.</div></div>
       </footer>
+      <nav className="safe-area-bottom fixed bottom-0 left-0 right-0 z-50 border-t border-border/50 bg-card/95 backdrop-blur-md md:hidden" aria-label="Navegação móvel">
+        <div className="flex h-16 items-center justify-around px-2">
+          {[
+            ['/', 'Início', Globe2],
+            ['/opportunities', 'Oportunidades', Search],
+            ['/marketplace', 'Marketplace', Store],
+            ['/map', 'Rotas', Compass],
+            ['/register', 'Perfil', Users],
+          ].map(([path, label, Icon]) => (
+            <Link key={path as string} to={path as string} className="flex flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-muted-foreground transition-colors hover:text-primary">
+              {Icon && <Icon className="h-5 w-5" />}
+              <span className="text-[10px] font-medium">{label as string}</span>
+            </Link>
+          ))}
+        </div>
+      </nav>
     </div>
   );
 }
