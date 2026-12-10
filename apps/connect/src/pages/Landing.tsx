@@ -172,7 +172,7 @@ export function Landing() {
         <section className="relative">
           <div className="relative h-[310px] overflow-hidden md:h-[390px]">
             {slides.map((item, index) => (
-              <img key={item.src} src={item.src} alt={item.alt} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms] ${index === slide ? 'opacity-100' : 'opacity-0'}`} />
+              <img key={item.src} src={item.src} alt={item.alt} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms] ${index === slide ? 'opacity-100 animate-[heroZoom_30s_ease-in-out_infinite_alternate]' : 'opacity-0'}`} />
             ))}
             <div className="absolute inset-0 bg-gradient-to-b from-foreground/25 via-foreground/45 to-background" />
             <div className="absolute inset-x-0 bottom-32 z-10 flex justify-center gap-1.5">
